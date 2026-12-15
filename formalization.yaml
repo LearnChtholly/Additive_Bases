@@ -1,0 +1,223 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Additive bases over prime fields via a weighted Koszul complex"
+  description: >-
+    A complete, sorry-free Lean 4 / Mathlib formalization of Ziyang Zhou, "Additive bases over
+    prime fields via a weighted Koszul complex" (2026), resolving the Additive Basis Conjecture
+    of Jaeger, Linial, Payan, and Tarsi (and Ben Green's Open Problem 26 for all prime fields
+    𝔽_p^n, `Green26.green_26.variants.open` in google-deepmind/formal-conjectures) with the
+    dimension-independent linear bound c(p) = 2p - 2. Specifically, for every prime p and n ≥ 1,
+    after deleting at most p - 1 arbitrary occurrences from the multiset union of any 2p - 2
+    linear bases of 𝔽_p^n, there remains an additive basis of size n(p - 1) that stays an additive
+    basis under arbitrary individual nonzero rescalings (Theorem 1). The proof establishes a
+    support criterion for products of (p - 1)-th powers of linear forms in a commutative
+    square-zero algebra A_m(K) = K[x_1, ..., x_m]/(x_1^2, ..., x_m^2) via a weighted Koszul
+    complex with polynomial parameters (Theorem 2), and also formalizes the Section 8 list
+    extensions (Corollary 8), including arbitrary 3-element coefficient lists on p - 1 bases for
+    odd p and all-nonzero representations on 3 bases for p ≥ 5. Every theorem depends only on the
+    three standard axioms [propext, Classical.choice, Quot.sound].
+  authors:
+    - "Ziyang Zhou"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Ziyang Zhou"
+
+classification:
+  arxiv:
+    - "math.CO"
+    - "math.NT"
+  msc2020:
+    - "11B13"
+    - "11B30"
+    - "05E40"
+    - "13D02"
+
+sources:
+  - title: "Additive bases over prime fields via a weighted Koszul complex"
+    authors:
+      - "Ziyang Zhou"
+    id: "https://github.com/LearnChtholly/Additive_Bases/blob/main/Additive_Bases.pdf"
+    type: "paper"
+    location: "Additive_Bases.pdf (Theorems 1–2, Lemmas 3–6, Proposition 7, Corollary 8)"
+    relationship: "formalizes"
+    note: >-
+      Complete formalization of the accompanying manuscript included in this repository, by the
+      manuscript's sole author.
+    author_endorsement: "participated"
+  - title: "100 open problems (Problem 26, prime-field analogue)"
+    authors:
+      - "Ben Green"
+    id: "https://people.maths.ox.ac.uk/greenbj/papers/open-problems.pdf#problem.26"
+    type: "article"
+    location: "Problem 26"
+    relationship: "background"
+    note: >-
+      `AdditiveBases.Palomar.green_26_open` matches `Green26.green_26.variants.open` in
+      google-deepmind/formal-conjectures verbatim over Mathlib.
+  - title: "Group connectivity of graphs — a nonhomogeneous analogue of nowhere-zero flow properties"
+    authors:
+      - "François Jaeger"
+      - "Nathan Linial"
+      - "Charles Payan"
+      - "Michael Tarsi"
+    id: "https://doi.org/10.1016/0095-8956(92)90016-Q"
+    type: "article"
+    location: "J. Combin. Theory Ser. B 56(2) (1992), 165–182"
+    relationship: "background"
+    note: "Origin of the Additive Basis Conjecture."
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/GreensOpenProblems/26.lean"
+    relationship: "independent"
+    note: >-
+      States `Green26.green_26.variants.open`, proved here as `AdditiveBases.Palomar.green_26_open`.
+
+status:
+  scope: >-
+    Complete, sorry-free Lean 4 formalization of the entire 7-page manuscript Additive_Bases.pdf:
+    Theorem 1 (multiset and prescribed-coefficient forms), Theorem 2 and its further consequence,
+    Lemmas 3–6, Proposition 7, and Corollary 8 with all explicit list consequences, plus the
+    direct equivalence to `Green26.green_26.variants.open` and the Jaeger–Linial–Payan–Tarsi
+    basis formulation. Zero sorries outside the deliberate placeholders in Challenge.lean.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  main_results:
+    - declaration: "AdditiveBases.Palomar.green_26_open"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "AdditiveBases.Palomar.additive_basis_conjecture"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "AdditiveBases.Palomar.theorem1_main"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "AdditiveBases.Palomar.corollary8_p_sub_one_bases_three_lists"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "AdditiveBases.Palomar.corollary8_three_bases_nonzero"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+
+automation:
+  methods:
+    - method: "copilot"
+      models:
+        - "GPT-6.3 Astra"
+      framework: "ChatGPT"
+      tool_setup: >-
+        Interactive mathematical exploration, proof development, manuscript polishing, and initial
+        Lean formalization assistance.
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "subscription-based"
+        hardware: "API-only"
+      prompting_notes: >-
+        Used to explore mathematical ideas, develop the weighted Koszul complex proof, polish the
+        manuscript, and assist with Lean formalization.
+    - method: "agent"
+      models:
+        - "Gemini 4 Neon"
+        - "Claude Opus 5.5"
+      framework: "Antigravity"
+      tool_setup: >-
+        Agentic Lean 4 formalization, modular proof engineering, local `lake build` compilation,
+        axiom auditing, and multi-agent adversarial verification inside Antigravity IDE.
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "subscription-based"
+        hardware: "local machine"
+      prompting_notes: >-
+        Modularized the proof across nine Lean files with parallel subagent formalization and
+        independent statement/axiom/non-vacuity audits.
+  spend_usd: "subscription-based"
+  notes: >-
+    Matches the Declaration of AI Assistance in Additive_Bases.pdf (p. 7): the author used
+    GPT-6.3 Astra (ChatGPT) to explore mathematical ideas, develop proofs, and polish the
+    manuscript; GPT-6.3 Astra, Gemini 4 Neon, and Claude Opus 5.5 (Antigravity) assisted with the
+    Lean formalization and its verification. The author directed the research and verification and
+    takes full responsibility for the manuscript and formalization.
+
+fidelity:
+  divergences: >-
+    None known. All headline theorems, lemmas, and corollaries match Additive_Bases.pdf faithfully.
+    For `green_26_open` and `additive_basis_conjecture`, the `n = 0` boundary case is handled
+    explicitly (empty sum in the zero vector space) alongside Theorem 1 (`n ≥ 1`).
+
+review:
+  status: "author-verified"
+  reviewers:
+    - "Ziyang Zhou"
+  notes: >-
+    Verified locally with `lake build` (0 errors, 0 warnings), `Verify.lean` printing axioms
+    `[propext, Classical.choice, Quot.sound]` for all 21 headline lemmas and theorems, concrete
+    non-vacuity checks, and independent statement audits comparing Challenge.lean against
+    Additive_Bases.pdf and `FormalConjectures/GreensOpenProblems/26.lean`.
+
+alignment:
+  namespace: "AdditiveBases"
+  statements:
+    - source: "Green's Open Problem 26, prime-field open variant (`Green26.green_26.variants.open`)"
+      lean: "AdditiveBases.Palomar.green_26_open"
+      module: "Challenge"
+      status: "proved"
+      note: "Proved in Solution.lean with explicit bound C(p) = 2p - 2."
+    - source: "Jaeger–Linial–Payan–Tarsi Additive Basis Conjecture (1992)"
+      lean: "AdditiveBases.Palomar.additive_basis_conjecture"
+      module: "Challenge"
+      status: "proved"
+      note: "Proved in Solution.lean with explicit bound c(p) = 2p - 2."
+    - source: "Theorem 1 (Additive_Bases.pdf, Section 1)"
+      lean: "AdditiveBases.Palomar.theorem1_main"
+      module: "Challenge"
+      status: "proved"
+      note: "Delegates to AdditiveBases.theorem1_additive_basis_multiset."
+    - source: "Theorem 2 (Additive_Bases.pdf, Section 1 & Section 7)"
+      lean: "AdditiveBases.theorem2_product_nonzero"
+      module: "AdditiveBases.Theorem2"
+      status: "proved"
+      note: "Support criterion B(U) > 2(p-1)n - p implies N(U) ≠ 0 in A_m(K)."
+    - source: "Corollary 8: p - 1 bases with 3-element lists (Additive_Bases.pdf, Section 8)"
+      lean: "AdditiveBases.Palomar.corollary8_p_sub_one_bases_three_lists"
+      module: "Challenge"
+      status: "proved"
+      note: "Delegates to AdditiveBases.corollary8_p_sub_one_bases_three_lists."
+    - source: "Corollary 8: 3 bases with all-nonzero coefficients for p ≥ 5 (Additive_Bases.pdf, Section 8)"
+      lean: "AdditiveBases.Palomar.corollary8_three_bases_nonzero"
+      module: "Challenge"
+      status: "proved"
+      note: "Delegates to AdditiveBases.corollary8_three_bases_nonzero."
+
+acknowledgements: >-
+  Built on Lean 4 and Mathlib4. Prepared for verification with leanprover/comparator and
+  registration on Palomar Registry.

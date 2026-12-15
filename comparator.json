@@ -1,0 +1,18 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "AdditiveBases.Palomar.green_26_open",
+    "AdditiveBases.Palomar.additive_basis_conjecture",
+    "AdditiveBases.Palomar.theorem1_main",
+    "AdditiveBases.Palomar.corollary8_p_sub_one_bases_three_lists",
+    "AdditiveBases.Palomar.corollary8_three_bases_nonzero"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}
