@@ -1,3 +1,5 @@
+module
+
 /-
   AdditiveBases/Nullstellensatz.lean
   Section 2 (from products to subset sums, Boolean cube alternating sum, Theorem 1 reduction
@@ -6,13 +8,15 @@
   assuming Theorem 2, univariate and multivariate Lagrange functional extraction, substitution
   factorial identity, and combinatorial criteria for `k` bases with lists of size `b + 1`).
 -/
-import AdditiveBases.SqZeroAlg
-import Mathlib.Algebra.MvPolynomial.CommRing
-import Mathlib.Algebra.MvPolynomial.Degrees
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Data.ZMod.Basic
-import Mathlib.FieldTheory.Finite.Basic
-import Mathlib.LinearAlgebra.Lagrange
+public import AdditiveBases.SqZeroAlg
+public import Mathlib.Algebra.MvPolynomial.CommRing
+public import Mathlib.Algebra.MvPolynomial.Degrees
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.FieldTheory.Finite.Basic
+public import Mathlib.LinearAlgebra.Lagrange
+
+@[expose] public section
 
 noncomputable section
 
@@ -125,7 +129,7 @@ lemma homogProdPoly_coeff_sqfree (p : ℕ) {R : Type*} [CommRing R] {n m : ℕ}
     (homogProdPoly (p - 1) u).coeff (SqZeroAlg.sqfreeDeg J) = (prodPow p u).coeff J := by
   rw [← SqZeroAlg.toSqZero_coeff_squarefree, toSqZero_homogProdPoly]
 
-private lemma coeff_eq_zero_of_totalDegree_lt {R : Type*} [CommRing R] {m : ℕ}
+lemma coeff_eq_zero_of_totalDegree_lt {R : Type*} [CommRing R] {m : ℕ}
     {f : MvPolynomial (Fin m) R} {d : Fin m →₀ ℕ}
     (h : f.totalDegree < d.sum fun _ k => k) : f.coeff d = 0 := by
   by_contra hne
@@ -134,7 +138,7 @@ private lemma coeff_eq_zero_of_totalDegree_lt {R : Type*} [CommRing R] {m : ℕ}
     Finset.le_sup (f := fun s : Fin m →₀ ℕ => s.sum fun _ k => k) hmem
   omega
 
-private lemma totalDegree_sub_le {R : Type*} [CommRing R] {m : ℕ}
+lemma totalDegree_sub_le {R : Type*} [CommRing R] {m : ℕ}
     (a b : MvPolynomial (Fin m) R) :
     (a - b).totalDegree ≤ max a.totalDegree b.totalDegree := by
   rw [sub_eq_add_neg]
@@ -146,7 +150,7 @@ private lemma totalDegree_sub_le {R : Type*} [CommRing R] {m : ℕ}
     simpa using hd
   exact max_le_max_left _ hneg
 
-private lemma totalDegree_C_mul_X_le {R : Type*} [CommRing R] {m : ℕ}
+lemma totalDegree_C_mul_X_le {R : Type*} [CommRing R] {m : ℕ}
     (r : R) (j : Fin m) :
     (MvPolynomial.C r * MvPolynomial.X j : MvPolynomial (Fin m) R).totalDegree ≤ 1 := by
   refine (MvPolynomial.totalDegree_mul _ _).trans ?_
@@ -157,7 +161,7 @@ private lemma totalDegree_C_mul_X_le {R : Type*} [CommRing R] {m : ℕ}
     simp
   exact hX
 
-private lemma totalDegree_linFormPoly_le {R : Type*} [CommRing R] {m : ℕ}
+lemma totalDegree_linFormPoly_le {R : Type*} [CommRing R] {m : ℕ}
     (v : Fin m → R) :
     (∑ j : Fin m, MvPolynomial.C (v j) * MvPolynomial.X j).totalDegree ≤ 1 := by
   refine (MvPolynomial.totalDegree_finsetSum _ _).trans ?_
@@ -165,7 +169,7 @@ private lemma totalDegree_linFormPoly_le {R : Type*} [CommRing R] {m : ℕ}
   intro j _
   exact totalDegree_C_mul_X_le (v j) j
 
-private lemma prod_add_lower_degree {R : Type*} [CommRing R] {m : ℕ} {ι : Type*}
+lemma prod_add_lower_degree {R : Type*} [CommRing R] {m : ℕ} {ι : Type*}
     {q : ℕ} (hq : 1 ≤ q) (s : Finset ι)
     (H E : ι → MvPolynomial (Fin m) R)
     (hH : ∀ i ∈ s, (H i).totalDegree ≤ q)
@@ -229,7 +233,7 @@ private lemma prod_add_lower_degree {R : Type*} [CommRing R] {m : ℕ} {ι : Typ
           rw [← MvPolynomial.coeff_sub, ← mul_sub, hdiff0]
         exact sub_eq_zero.mp hsub
 
-private lemma factor_decomp {q : ℕ} (hq : 1 ≤ q) {R : Type*} [CommRing R] {m : ℕ}
+lemma factor_decomp {q : ℕ} (hq : 1 ≤ q) {R : Type*} [CommRing R] {m : ℕ}
     (v : Fin m → R) (r : R) :
     let L : MvPolynomial (Fin m) R := ∑ j : Fin m, MvPolynomial.C (v j) * MvPolynomial.X j
     ∃ E : MvPolynomial (Fin m) R,
@@ -380,7 +384,7 @@ end TargetPoly
 
 section Section2
 
-private lemma alternating_powerset_sum {R : Type*} [CommRing R] {α : Type*} (A : Finset α) :
+lemma alternating_powerset_sum {R : Type*} [CommRing R] {α : Type*} (A : Finset α) :
     ∑ K ∈ A.powerset, (-1 : R) ^ (A.card - K.card) = if A = ∅ then 1 else 0 := by
   induction A using Finset.induction_on with
   | empty => simp
@@ -411,7 +415,7 @@ private lemma alternating_powerset_sum {R : Type*} [CommRing R] {α : Type*} (A 
         rcases Finset.mem_image.mp hK2 with ⟨K', _, rfl⟩
         exact ha (Finset.mem_powerset.mp hK1 (Finset.mem_insert_self a K'))
 
-private lemma prod_indicator_pow {R : Type*} [CommRing R] {m : ℕ}
+lemma prod_indicator_pow {R : Type*} [CommRing R] {m : ℕ}
     (e : Fin m →₀ ℕ) (I : Finset (Fin m)) :
     (∏ j ∈ e.support, (if j ∈ I then (1 : R) else 0) ^ (e j)) =
       if e.support ⊆ I then 1 else 0 := by
@@ -426,7 +430,7 @@ private lemma prod_indicator_pow {R : Type*} [CommRing R] {m : ℕ}
     rw [ite_eq_right hjI]
     exact zero_pow (Finsupp.mem_support_iff.mp hj_supp)
 
-private lemma boolean_cube_monomial_sum {R : Type*} [CommRing R] {m : ℕ}
+lemma boolean_cube_monomial_sum {R : Type*} [CommRing R] {m : ℕ}
     (J : Finset (Fin m)) (e : Fin m →₀ ℕ) :
     ∑ I ∈ J.powerset, (-1 : R) ^ (J.card - I.card) *
         (∏ j ∈ e.support, (if j ∈ I then (1 : R) else 0) ^ (e j)) =
@@ -1050,7 +1054,7 @@ end SupportBridge
 
 section Section8
 
-private lemma poly_sum_coeff {F : Type*} [Semiring F] {ι : Type*}
+lemma poly_sum_coeff {F : Type*} [Semiring F] {ι : Type*}
     (s : Finset ι) (f : ι → Polynomial F) (d : ℕ) :
     (∑ i ∈ s, f i).coeff d = ∑ i ∈ s, (f i).coeff d := by
   induction s using Finset.induction_on with
@@ -1183,7 +1187,7 @@ lemma mv_lagrange_extract {F : Type*} [Field F] {m : ℕ}
       simp [hne]
 
 /-- Disjoint-fiber product coefficient formula in `SqZeroAlg`. -/
-private lemma sqZero_prod_disjoint_fibers {R : Type*} [CommRing R] {m m' : ℕ}
+lemma sqZero_prod_disjoint_fibers {R : Type*} [CommRing R] {m m' : ℕ}
     (π : Fin m' → Fin m) (f : Fin m → SqZeroAlg R m')
     (hsupp : ∀ j T, (f j).coeff T ≠ 0 → ∀ q ∈ T, π q = j) :
     ∀ (s : Finset (Fin m)),
@@ -1275,7 +1279,7 @@ def dupSubst {R : Type*} [CommRing R] {m m' : ℕ} (π : Fin m' → Fin m) :
   MvPolynomial.aeval fun j : Fin m =>
     ∑ q ∈ Finset.univ.filter (fun q : Fin m' => π q = j), MvPolynomial.X q
 
-private lemma finsupp_sum_apply {α M ι : Type*} [AddCommMonoid M]
+lemma finsupp_sum_apply {α M ι : Type*} [AddCommMonoid M]
     (s : Finset ι) (f : ι → α →₀ M) (a : α) :
     (∑ i ∈ s, f i) a = ∑ i ∈ s, f i a := by
   induction s using Finset.induction_on with

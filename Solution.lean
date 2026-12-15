@@ -1,9 +1,13 @@
+module
+
 /-
 Copyright 2026 Ziyang Zhou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import Statement
-import AdditiveBases
+public import Statement
+public import AdditiveBases
+
+@[expose] public section
 
 /-!
 # Proved Solutions for `Challenge.lean`

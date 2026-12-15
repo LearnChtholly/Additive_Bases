@@ -1,3 +1,5 @@
+module
+
 /-
   AdditiveBases/SqZeroAlg.lean
   The commutative square-zero algebra A_m(R) = R[x_1, ..., x_m] / (x_1^2, ..., x_m^2),
@@ -9,16 +11,18 @@
   - Subspace support, the invariant `B(U)`, equivalence with support condition (1),
     and invariance of `B(U)` under arbitrary field extensions.
 -/
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Algebra.MvPolynomial.Basic
-import Mathlib.Algebra.MvPolynomial.Eval
-import Mathlib.Algebra.CharP.Basic
-import Mathlib.Data.Finset.Powerset
-import Mathlib.Data.Nat.Factorial.Basic
-import Mathlib.LinearAlgebra.Dimension.Finrank
-import Mathlib.LinearAlgebra.Matrix.Rank
-import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
-import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Algebra.MvPolynomial.Basic
+public import Mathlib.Algebra.MvPolynomial.Eval
+public import Mathlib.Algebra.CharP.Basic
+public import Mathlib.Data.Finset.Powerset
+public import Mathlib.Data.Nat.Factorial.Basic
+public import Mathlib.LinearAlgebra.Dimension.Finrank
+public import Mathlib.LinearAlgebra.Matrix.Rank
+public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+
+@[expose] public section
 
 noncomputable section
 
@@ -61,7 +65,7 @@ instance : Mul (SqZeroAlg R m) :=
 lemma mul_coeff (a b : SqZeroAlg R m) (S : Finset (Fin m)) :
     (a * b).coeff S = ∑ I ∈ S.powerset, a.coeff I * b.coeff (S \ I) := rfl
 
-private lemma mul_assoc_aux (a b c : SqZeroAlg R m) : (a * b) * c = a * (b * c) := by
+lemma mul_assoc_aux (a b c : SqZeroAlg R m) : (a * b) * c = a * (b * c) := by
   ext S
   simp only [mul_coeff, Finset.sum_mul, Finset.mul_sum]
   calc ∑ x ∈ S.powerset, ∑ i ∈ x.powerset, a.coeff i * b.coeff (x \ i) * c.coeff (S \ x)
@@ -104,7 +108,7 @@ private lemma mul_assoc_aux (a b c : SqZeroAlg R m) : (a * b) * c = a * (b * c) 
         (Finset.sum_sigma' S.powerset (fun x => (S \ x).powerset)
           (fun x i => a.coeff x * (b.coeff i * c.coeff ((S \ x) \ i)))).symm
 
-private lemma mul_comm_aux (a b : SqZeroAlg R m) : a * b = b * a := by
+lemma mul_comm_aux (a b : SqZeroAlg R m) : a * b = b * a := by
   ext S
   simp only [mul_coeff]
   refine Finset.sum_nbij' (fun I => S \ I) (fun I => S \ I) ?_ ?_ ?_ ?_ ?_
@@ -115,7 +119,7 @@ private lemma mul_comm_aux (a b : SqZeroAlg R m) : a * b = b * a := by
   · intro I hI
     rw [Finset.sdiff_sdiff_eq_self (Finset.mem_powerset.mp hI), mul_comm]
 
-private lemma one_mul_aux (a : SqZeroAlg R m) : (1 : SqZeroAlg R m) * a = a := by
+lemma one_mul_aux (a : SqZeroAlg R m) : (1 : SqZeroAlg R m) * a = a := by
   ext S
   simp only [mul_coeff, one_coeff]
   rw [Finset.sum_eq_single ∅]
@@ -655,7 +659,7 @@ lemma BU_gt_iff {p : ℕ} (hp : 2 ≤ p) (U : Submodule K (Fin m → K)) :
 
 /-- Padding a rectangular matrix with zeros into a square `(r + c) × (r + c)` block matrix
     (placing `M` in the top-right `r × c` block) preserves its rank. -/
-private lemma rank_fromBlocks_zero {F : Type*} [Field F] {r c : ℕ}
+lemma rank_fromBlocks_zero {F : Type*} [Field F] {r c : ℕ}
     (M : Matrix (Fin r) (Fin c) F) :
     (Matrix.fromBlocks (0 : Matrix (Fin r) (Fin r) F) M
       (0 : Matrix (Fin c) (Fin r) F) (0 : Matrix (Fin c) (Fin c) F)).rank = M.rank := by
@@ -702,7 +706,7 @@ private lemma rank_fromBlocks_zero {F : Type*} [Field F] {r c : ℕ}
     (fun a b h => Subtype.ext (hinj h))).finrank_eq.symm
 
 /-- Square matrix rank is invariant under any ring homomorphism between fields. -/
-private lemma matrix_rank_map_eq_sq {K₁ K₂ : Type*} [Field K₁] [Field K₂] (φ : K₁ →+* K₂)
+lemma matrix_rank_map_eq_sq {K₁ K₂ : Type*} [Field K₁] [Field K₂] (φ : K₁ →+* K₂)
     {ι : Type*} [Fintype ι] [DecidableEq ι] (A : Matrix ι ι K₁) :
     (A.map φ).rank = A.rank := by
   obtain ⟨V, U, e, hV, hU, hform⟩ := Matrix.exists_rank_normal_form A

@@ -1,3 +1,5 @@
+module
+
 /-
   AdditiveBases/Cohomology.lean
   Cohomology tools for the weighted Koszul complex on `ExtMod R m n`:
@@ -11,12 +13,14 @@
      (`lemma4_local`), prime existence (`exists_prime_of_pow_not_mem`), and the
      prime-localization residue-field fiber theorem (`lemma4_prime_fiber`).
 -/
-import AdditiveBases.Exterior
-import Mathlib.Algebra.MvPolynomial.Rename
-import Mathlib.LinearAlgebra.Basis.VectorSpace
-import Mathlib.RingTheory.Ideal.Maximal
-import Mathlib.RingTheory.LocalRing.ResidueField.Basic
-import Mathlib.RingTheory.Localization.AtPrime.Basic
+public import AdditiveBases.Exterior
+public import Mathlib.Algebra.MvPolynomial.Rename
+public import Mathlib.LinearAlgebra.Basis.VectorSpace
+public import Mathlib.RingTheory.Ideal.Maximal
+public import Mathlib.RingTheory.LocalRing.ResidueField.Basic
+public import Mathlib.RingTheory.Localization.AtPrime.Basic
+
+@[expose] public section
 
 noncomputable section
 
@@ -132,16 +136,16 @@ end CycleBoundary
 
 section FieldExt
 
-private def retractExt {K L : Type*} [Field K] [Field L] [Algebra K L] {m n : ℕ}
+def retractExt {K L : Type*} [Field K] [Field L] [Algebra K L] {m n : ℕ}
     (ρ : L →ₗ[K] K) (y : ExtMod L m n) : ExtMod K m n :=
   fun q => ρ (y q)
 
-private lemma retractExt_isWeight {K L : Type*} [Field K] [Field L] [Algebra K L]
+lemma retractExt_isWeight {K L : Type*} [Field K] [Field L] [Algebra K L]
     {m n p : ℕ} {h : ℤ} (ρ : L →ₗ[K] K) {y : ExtMod L m n} (hy : ExtMod.IsWeight p h y) :
     ExtMod.IsWeight p h (retractExt ρ y) := fun S I hne => by
   simp only [retractExt, hy S I hne, map_zero]
 
-private lemma retractExt_mulA {K L : Type*} [Field K] [Field L] (φ : K →+* L)
+lemma retractExt_mulA {K L : Type*} [Field K] [Field L] (φ : K →+* L)
     {m n : ℕ} (a : SqZeroAlg K m) (y : ExtMod L m n) :
     let _ : Algebra K L := φ.toAlgebra
     ∀ (ρ : L →ₗ[K] K),
@@ -153,7 +157,7 @@ private lemma retractExt_mulA {K L : Type*} [Field K] [Field L] (φ : K →+* L)
   have hsmul : φ (a.coeff J) * y (S \ J, I) = (a.coeff J) • y (S \ J, I) := rfl
   rw [hsmul, map_smul, smul_eq_mul]
 
-private lemma retractExt_eps {K L : Type*} [Field K] [Field L] (φ : K →+* L)
+lemma retractExt_eps {K L : Type*} [Field K] [Field L] (φ : K →+* L)
     {m n : ℕ} (i : Fin n) (y : ExtMod L m n) :
     let _ : Algebra K L := φ.toAlgebra
     ∀ (ρ : L →ₗ[K] K),
@@ -170,7 +174,7 @@ private lemma retractExt_eps {K L : Type*} [Field K] [Field L] (φ : K →+* L)
     rw [hsmul, map_smul, smul_eq_mul]
   · rw [ite_eq_right hi, ite_eq_right hi, map_zero]
 
-private lemma retractExt_iota {K L : Type*} [Field K] [Field L] (φ : K →+* L)
+lemma retractExt_iota {K L : Type*} [Field K] [Field L] (φ : K →+* L)
     {m n : ℕ} (i : Fin n) (y : ExtMod L m n) :
     let _ : Algebra K L := φ.toAlgebra
     ∀ (ρ : L →ₗ[K] K),
@@ -187,7 +191,7 @@ private lemma retractExt_iota {K L : Type*} [Field K] [Field L] (φ : K →+* L)
     rw [hsmul, map_smul, smul_eq_mul]
   · rw [ite_eq_right hi, ite_eq_right hi, map_zero]
 
-private lemma retractExt_koszulDiff {K L : Type*} [Field K] [Field L] (φ : K →+* L)
+lemma retractExt_koszulDiff {K L : Type*} [Field K] [Field L] (φ : K →+* L)
     {m n p : ℕ} (u : Fin n → Fin m → K) (τ : Fin n → K) (y : ExtMod L m n) :
     let _ : Algebra K L := φ.toAlgebra
     ∀ (ρ : L →ₗ[K] K),
@@ -310,7 +314,7 @@ section Lemma3
 
 variable {R R' : Type*} [CommRing R] [CommRing R'] {m n p : ℕ}
 
-private lemma exists_lift_of_surjective (π : R →+* R') (hπ : Function.Surjective π)
+lemma exists_lift_of_surjective (π : R →+* R') (hπ : Function.Surjective π)
     {h : ℤ} {x' : ExtMod R' m n} (hx' : ExtMod.IsWeight p h x') :
     ∃ x : ExtMod R m n, ExtMod.IsWeight p h x ∧ ExtMod.mapExt π x = x' := by
   let x : ExtMod R m n := fun q =>
@@ -324,7 +328,7 @@ private lemma exists_lift_of_surjective (π : R →+* R') (hπ : Function.Surjec
     · exact Classical.choose_spec (hπ (x' (S, I)))
     · rw [map_zero, hx' S I hwt]
 
-private lemma exists_smul_of_mapExt_eq_zero (π : R →+* R') (l : R)
+lemma exists_smul_of_mapExt_eq_zero (π : R →+* R') (l : R)
     (hker : RingHom.ker π = Ideal.span {l})
     {h : ℤ} {x : ExtMod R m n} (hx : ExtMod.IsWeight p h x)
     (h0 : ExtMod.mapExt π x = 0) :
@@ -347,7 +351,7 @@ private lemma exists_smul_of_mapExt_eq_zero (π : R →+* R') (l : R)
     · exact Classical.choose_spec (hdvd (S, I))
     · rw [mul_zero, hx S I hwt]
 
-private lemma smul_cancel_of_regular (l : R) (hl_reg : ∀ r : R, l * r = 0 → r = 0)
+lemma smul_cancel_of_regular (l : R) (hl_reg : ∀ r : R, l * r = 0 → r = 0)
     {x y : ExtMod R m n} (hxy : l • x = l • y) : x = y := by
   ext q
   have h1 : l * (x q - y q) = 0 := by
@@ -484,23 +488,23 @@ end Lemma3
 
 section PolyGrading
 
-private lemma poly_coeff_zero {K : Type*} [CommRing K] {σ : Type*} (e : σ →₀ ℕ) :
+lemma poly_coeff_zero {K : Type*} [CommRing K] {σ : Type*} (e : σ →₀ ℕ) :
     (0 : MvPolynomial σ K).coeff e = 0 := by
   rw [AddMonoidAlgebra.coeff_zero]; rfl
 
-private lemma poly_coeff_add {K : Type*} [CommRing K] {σ : Type*}
+lemma poly_coeff_add {K : Type*} [CommRing K] {σ : Type*}
     (f g : MvPolynomial σ K) (e : σ →₀ ℕ) :
     (f + g).coeff e = f.coeff e + g.coeff e := by
   rw [AddMonoidAlgebra.coeff_add]; rfl
 
-private lemma poly_coeff_neg {K : Type*} [CommRing K] {σ : Type*}
+lemma poly_coeff_neg {K : Type*} [CommRing K] {σ : Type*}
     (f : MvPolynomial σ K) (e : σ →₀ ℕ) :
     (-f).coeff e = -f.coeff e := by
   have h := poly_coeff_add (-f) f e
   rw [neg_add_cancel, poly_coeff_zero] at h
   exact eq_neg_of_add_eq_zero_left h.symm
 
-private lemma poly_coeff_sub {K : Type*} [CommRing K] {σ : Type*}
+lemma poly_coeff_sub {K : Type*} [CommRing K] {σ : Type*}
     (f g : MvPolynomial σ K) (e : σ →₀ ℕ) :
     (f - g).coeff e = f.coeff e - g.coeff e := by
   rw [sub_eq_add_neg, poly_coeff_add, poly_coeff_neg, ← sub_eq_add_neg]
@@ -533,17 +537,17 @@ lemma evalZeroHom_surjective (K : Type*) [CommRing K] (d : ℕ) :
     Function.Surjective (evalZeroHom K d) :=
   fun g => ⟨MvPolynomial.rename Fin.succ g, evalZeroHom_rename_succ K d g⟩
 
-private lemma mapDomain_succ_zero {d : ℕ} (e' : Fin d →₀ ℕ) :
+lemma mapDomain_succ_zero {d : ℕ} (e' : Fin d →₀ ℕ) :
     Finsupp.mapDomain Fin.succ e' (0 : Fin (d + 1)) = 0 := by
   rw [Finsupp.mapDomain_of_notMem_range]
   rintro ⟨i, hi⟩
   exact Fin.succ_ne_zero i hi
 
-private lemma mapDomain_succ_succ {d : ℕ} (e' : Fin d →₀ ℕ) (i : Fin d) :
+lemma mapDomain_succ_succ {d : ℕ} (e' : Fin d →₀ ℕ) (i : Fin d) :
     Finsupp.mapDomain Fin.succ e' i.succ = e' i :=
   Finsupp.mapDomain_apply_of_injective (Fin.succ_injective d) e' i
 
-private lemma mapDomain_succ_sum {d : ℕ} (e' : Fin d →₀ ℕ) :
+lemma mapDomain_succ_sum {d : ℕ} (e' : Fin d →₀ ℕ) :
     (Finsupp.mapDomain Fin.succ e').sum (fun _ k => k) = e'.sum (fun _ k => k) := by
   rw [Finsupp.sum_mapDomain_index (fun _ => rfl) (fun _ _ _ => rfl)]
 
@@ -860,7 +864,7 @@ lemma exists_sum_jProj {K : Type*} [CommRing K] {d m n : ℕ}
     · intro hnot
       exact absurd (Finset.mem_range.mpr hlt) hnot
 
-private lemma jProj_mulA_C {K : Type*} [CommRing K] {d m n : ℕ} (j : ℕ)
+lemma jProj_mulA_C {K : Type*} [CommRing K] {d m n : ℕ} (j : ℕ)
     (a : SqZeroAlg K m) (x : ExtMod (MvPolynomial (Fin d) K) m n) :
     ExtMod.mulA (SqZeroAlg.map MvPolynomial.C a) (jProj j x) =
       jProj j (ExtMod.mulA (SqZeroAlg.map MvPolynomial.C a) x) := by
@@ -871,7 +875,7 @@ private lemma jProj_mulA_C {K : Type*} [CommRing K] {d m n : ℕ} (j : ℕ)
   · rfl
   · simp
 
-private lemma jProj_eps {K : Type*} [CommRing K] {d m n : ℕ} (j : ℕ) (i : Fin n)
+lemma jProj_eps {K : Type*} [CommRing K] {d m n : ℕ} (j : ℕ) (i : Fin n)
     (x : ExtMod (MvPolynomial (Fin d) K) m n) :
     ExtMod.eps i (jProj j x) = jProj (j + 1) (ExtMod.eps i x) := by
   ext ⟨S, I⟩ e
@@ -889,7 +893,7 @@ private lemma jProj_eps {K : Type*} [CommRing K] {d m n : ℕ} (j : ℕ) (i : Fi
     · rw [ite_eq_right h1, ite_eq_right (mt hiff.mpr h1), mul_zero]
   · rw [ite_eq_right hi, ite_eq_right hi, poly_coeff_zero, ite_self]
 
-private lemma jProj_zero_eps {K : Type*} [CommRing K] {d m n : ℕ} (i : Fin n)
+lemma jProj_zero_eps {K : Type*} [CommRing K] {d m n : ℕ} (i : Fin n)
     (x : ExtMod (MvPolynomial (Fin d) K) m n) :
     jProj 0 (ExtMod.eps i x) = 0 := by
   ext ⟨S, I⟩ e
@@ -900,7 +904,7 @@ private lemma jProj_zero_eps {K : Type*} [CommRing K] {d m n : ℕ} (i : Fin n)
     rw [ite_eq_right hne]
   · rw [ite_eq_right hi, poly_coeff_zero, ite_self]
 
-private lemma jProj_iota_succ {K : Type*} [CommRing K] {d m n : ℕ} (j : ℕ) (i : Fin n)
+lemma jProj_iota_succ {K : Type*} [CommRing K] {d m n : ℕ} (j : ℕ) (i : Fin n)
     (x : ExtMod (MvPolynomial (Fin d) K) m n) :
     ExtMod.iota i (jProj (j + 1) x) = jProj j (ExtMod.iota i x) := by
   ext ⟨S, I⟩ e
@@ -918,7 +922,7 @@ private lemma jProj_iota_succ {K : Type*} [CommRing K] {d m n : ℕ} (j : ℕ) (
     · rw [ite_eq_right h1, ite_eq_right (mt hiff.mpr h1), mul_zero]
   · rw [ite_eq_right hi, ite_eq_right hi, poly_coeff_zero, ite_self]
 
-private lemma iota_jProj_zero {K : Type*} [CommRing K] {d m n : ℕ} (i : Fin n)
+lemma iota_jProj_zero {K : Type*} [CommRing K] {d m n : ℕ} (i : Fin n)
     (x : ExtMod (MvPolynomial (Fin d) K) m n) :
     ExtMod.iota i (jProj 0 x) = 0 := by
   ext ⟨S, I⟩ e
@@ -1193,13 +1197,13 @@ section BasicComplex
 
 variable {R S : Type*} [CommRing R] [CommRing S]
 
-private lemma matrix_map_mul {α β γ : Type*} [Fintype β]
+lemma matrix_map_mul {α β γ : Type*} [Fintype β]
     (φ : R →+* S) (A : Matrix α β R) (B : Matrix β γ R) :
     A.map φ * B.map φ = (A * B).map φ := by
   ext r c
   simp [Matrix.mul_apply, map_sum, map_mul]
 
-private lemma matrix_map_mulVec {α β : Type*} [Fintype β]
+lemma matrix_map_mulVec {α β : Type*} [Fintype β]
     (φ : R →+* S) (A : Matrix α β R) (v : β → R) :
     A.map φ *ᵥ (fun b => φ (v b)) = fun a => φ ((A *ᵥ v) a) := by
   ext a
@@ -1312,7 +1316,7 @@ lemma elimKeep_other (idx : ℕ → Type) (i₀ : ℕ) (a₀ : idx (i₀ + 1)) (
     elimKeep idx i₀ a₀ b₀ i x :=
   ⟨fun h => absurd h h1, fun h => absurd h h2⟩
 
-private lemma sum_split_elimKeep_i0 (C : BoundedFreeComplex R) (i₀ : ℕ)
+lemma sum_split_elimKeep_i0 (C : BoundedFreeComplex R) (i₀ : ℕ)
     (a₀ : C.idx (i₀ + 1)) (b₀ : C.idx i₀) (f : C.idx i₀ → R) :
     ∑ x : C.idx i₀, f x = f b₀ + ∑ x : elimIdx C i₀ a₀ b₀ i₀, f x.1 := by
   rw [← Finset.add_sum_erase Finset.univ f (Finset.mem_univ b₀)]
@@ -1325,7 +1329,7 @@ private lemma sum_split_elimKeep_i0 (C : BoundedFreeComplex R) (i₀ : ℕ)
       Finset.mem_univ _⟩, rfl⟩)
     (fun _ _ => rfl)
 
-private lemma sum_split_elimKeep_i0_succ (C : BoundedFreeComplex R) (i₀ : ℕ)
+lemma sum_split_elimKeep_i0_succ (C : BoundedFreeComplex R) (i₀ : ℕ)
     (a₀ : C.idx (i₀ + 1)) (b₀ : C.idx i₀) (f : C.idx (i₀ + 1) → R) :
     ∑ x : C.idx (i₀ + 1), f x = f a₀ + ∑ x : elimIdx C i₀ a₀ b₀ (i₀ + 1), f x.1 := by
   rw [← Finset.add_sum_erase Finset.univ f (Finset.mem_univ a₀)]
@@ -1338,7 +1342,7 @@ private lemma sum_split_elimKeep_i0_succ (C : BoundedFreeComplex R) (i₀ : ℕ)
       Finset.mem_univ _⟩, rfl⟩)
     (fun _ _ => rfl)
 
-private lemma sum_elimKeep_other (C : BoundedFreeComplex R) (i₀ : ℕ)
+lemma sum_elimKeep_other (C : BoundedFreeComplex R) (i₀ : ℕ)
     (a₀ : C.idx (i₀ + 1)) (b₀ : C.idx i₀) {i : ℕ} (h1 : i ≠ i₀) (h2 : i ≠ i₀ + 1)
     (f : C.idx i → R) :
     ∑ x : elimIdx C i₀ a₀ b₀ i, f x.1 = ∑ x : C.idx i, f x := by
@@ -1497,27 +1501,27 @@ def elimG (C : BoundedFreeComplex R) (i₀ : ℕ) (a₀ : C.idx (i₀ + 1)) (b�
     else
       0
 
-private lemma elimF_eq_i0_succ (C : BoundedFreeComplex R) (i₀ : ℕ) (a₀ : C.idx (i₀ + 1))
+lemma elimF_eq_i0_succ (C : BoundedFreeComplex R) (i₀ : ℕ) (a₀ : C.idx (i₀ + 1))
     (b₀ : C.idx i₀) (u : Rˣ)
     (v : C.idx (i₀ + 1) → R) (r : elimIdx C i₀ a₀ b₀ (i₀ + 1)) :
     elimF C i₀ a₀ b₀ u (i₀ + 1) v r =
       v r.1 - C.d i₀ r.1 b₀ * (↑u⁻¹ : R) * v a₀ := by
   simp [elimF]
 
-private lemma elimF_eq_ne (C : BoundedFreeComplex R) (i₀ : ℕ) (a₀ : C.idx (i₀ + 1))
+lemma elimF_eq_ne (C : BoundedFreeComplex R) (i₀ : ℕ) (a₀ : C.idx (i₀ + 1))
     (b₀ : C.idx i₀) (u : Rˣ)
     {k : ℕ} (hk : k ≠ i₀ + 1) (v : C.idx k → R) (r : elimIdx C i₀ a₀ b₀ k) :
     elimF C i₀ a₀ b₀ u k v r = v r.1 := by
   simp [elimF, hk]
 
-private lemma elimG_keep (C : BoundedFreeComplex R) (i₀ : ℕ) (a₀ : C.idx (i₀ + 1))
+lemma elimG_keep (C : BoundedFreeComplex R) (i₀ : ℕ) (a₀ : C.idx (i₀ + 1))
     (b₀ : C.idx i₀) (u : Rˣ)
     (k : ℕ) (w : elimIdx C i₀ a₀ b₀ k → R)
     (x : C.idx k) (hx : elimKeep C.idx i₀ a₀ b₀ k x) :
     elimG C i₀ a₀ b₀ u k w x = w ⟨x, hx⟩ := by
   simp [elimG, hx]
 
-private lemma elimG_b0 (C : BoundedFreeComplex R) (i₀ : ℕ) (a₀ : C.idx (i₀ + 1))
+lemma elimG_b0 (C : BoundedFreeComplex R) (i₀ : ℕ) (a₀ : C.idx (i₀ + 1))
     (b₀ : C.idx i₀) (u : Rˣ)
     (w : elimIdx C i₀ a₀ b₀ i₀ → R) :
     elimG C i₀ a₀ b₀ u i₀ w b₀ =
@@ -1525,7 +1529,7 @@ private lemma elimG_b0 (C : BoundedFreeComplex R) (i₀ : ℕ) (a₀ : C.idx (i�
   have hnot : ¬ elimKeep C.idx i₀ a₀ b₀ i₀ b₀ := fun h => (elimKeep_i0 C.idx i₀ a₀ b₀ b₀).mp h rfl
   simp [elimG, hnot]
 
-private lemma elimG_a0 (C : BoundedFreeComplex R) (i₀ : ℕ) (a₀ : C.idx (i₀ + 1))
+lemma elimG_a0 (C : BoundedFreeComplex R) (i₀ : ℕ) (a₀ : C.idx (i₀ + 1))
     (b₀ : C.idx i₀) (u : Rˣ)
     (w : elimIdx C i₀ a₀ b₀ (i₀ + 1) → R) :
     elimG C i₀ a₀ b₀ u (i₀ + 1) w a₀ = 0 := by
@@ -1533,7 +1537,7 @@ private lemma elimG_a0 (C : BoundedFreeComplex R) (i₀ : ℕ) (a₀ : C.idx (i�
     fun h => (elimKeep_i0_succ C.idx i₀ a₀ b₀ a₀).mp h rfl
   simp [elimG, hnot]
 
-private lemma elimF_zero (C : BoundedFreeComplex R) (i₀ : ℕ) (a₀ : C.idx (i₀ + 1))
+lemma elimF_zero (C : BoundedFreeComplex R) (i₀ : ℕ) (a₀ : C.idx (i₀ + 1))
     (b₀ : C.idx i₀) (u : Rˣ) (k : ℕ) :
     elimF C i₀ a₀ b₀ u k 0 = 0 := by
   ext r
@@ -1541,7 +1545,7 @@ private lemma elimF_zero (C : BoundedFreeComplex R) (i₀ : ℕ) (a₀ : C.idx (
   · subst h; simp [elimF_eq_i0_succ]
   · simp [elimF_eq_ne C i₀ a₀ b₀ u h]
 
-private lemma elimG_zero (C : BoundedFreeComplex R) (i₀ : ℕ) (a₀ : C.idx (i₀ + 1))
+lemma elimG_zero (C : BoundedFreeComplex R) (i₀ : ℕ) (a₀ : C.idx (i₀ + 1))
     (b₀ : C.idx i₀) (u : Rˣ) (k : ℕ) :
     elimG C i₀ a₀ b₀ u k 0 = 0 := by
   ext x
@@ -1551,7 +1555,7 @@ private lemma elimG_zero (C : BoundedFreeComplex R) (i₀ : ℕ) (a₀ : C.idx (
   · subst h2; simp
   · rfl
 
-private lemma elimF_elimG (C : BoundedFreeComplex R) (i₀ : ℕ) (a₀ : C.idx (i₀ + 1))
+lemma elimF_elimG (C : BoundedFreeComplex R) (i₀ : ℕ) (a₀ : C.idx (i₀ + 1))
     (b₀ : C.idx i₀) (u : Rˣ)
     (k : ℕ) (w : elimIdx C i₀ a₀ b₀ k → R) :
     elimF C i₀ a₀ b₀ u k (elimG C i₀ a₀ b₀ u k w) = w := by
@@ -1561,7 +1565,7 @@ private lemma elimF_elimG (C : BoundedFreeComplex R) (i₀ : ℕ) (a₀ : C.idx 
     rw [elimF_eq_i0_succ, elimG_keep _ _ _ _ _ _ _ r.1 r.2, elimG_a0, mul_zero, sub_zero]
   · rw [elimF_eq_ne _ _ _ _ _ h, elimG_keep _ _ _ _ _ _ _ r.1 r.2]
 
-private lemma elimF_comm (C : BoundedFreeComplex R) (i₀ : ℕ) (a₀ : C.idx (i₀ + 1))
+lemma elimF_comm (C : BoundedFreeComplex R) (i₀ : ℕ) (a₀ : C.idx (i₀ + 1))
     (b₀ : C.idx i₀) (u : Rˣ) (hu : C.d i₀ a₀ b₀ = (u : R))
     (k : ℕ) (v : C.idx k → R) :
     elimDiff C i₀ a₀ b₀ u k *ᵥ elimF C i₀ a₀ b₀ u k v =
@@ -1631,7 +1635,7 @@ private lemma elimF_comm (C : BoundedFreeComplex R) (i₀ : ℕ) (a₀ : C.idx (
         rw [elimDiff_ne C i₀ a₀ b₀ u h1, elimF_eq_ne _ _ _ _ _ h2]
       · exact sum_elimKeep_other C i₀ a₀ b₀ h1 h2 (fun c => C.d k r.1 c * v c)
 
-private lemma elimG_comm (C : BoundedFreeComplex R) (i₀ : ℕ) (a₀ : C.idx (i₀ + 1))
+lemma elimG_comm (C : BoundedFreeComplex R) (i₀ : ℕ) (a₀ : C.idx (i₀ + 1))
     (b₀ : C.idx i₀) (u : Rˣ) (hu : C.d i₀ a₀ b₀ = (u : R))
     (k : ℕ) (w : elimIdx C i₀ a₀ b₀ k → R) :
     C.d k *ᵥ elimG C i₀ a₀ b₀ u k w =
@@ -1727,7 +1731,7 @@ private lemma elimG_comm (C : BoundedFreeComplex R) (i₀ : ℕ) (a₀ : C.idx (
         refine Finset.sum_congr rfl fun c _ => ?_
         rw [elimDiff_ne C i₀ a₀ b₀ u h1]
 
-private lemma elim_cycle_sub_gf_isBdry (C : BoundedFreeComplex R) (i₀ : ℕ)
+lemma elim_cycle_sub_gf_isBdry (C : BoundedFreeComplex R) (i₀ : ℕ)
     (a₀ : C.idx (i₀ + 1)) (b₀ : C.idx i₀) (u : Rˣ) (hu : C.d i₀ a₀ b₀ = (u : R))
     {k : ℕ} {v : C.idx k → R} (hv : C.d k *ᵥ v = 0) :
     C.IsBdry k (v - elimG C i₀ a₀ b₀ u k (elimF C i₀ a₀ b₀ u k v)) := by
@@ -1934,45 +1938,45 @@ lemma exists_prime_of_pow_not_mem {R : Type*} [CommRing R] (J : Ideal R) (f : R)
 
 section KoszulBridge
 
-private def extBasisVec {R : Type*} [CommRing R] {m n : ℕ}
+def extBasisVec {R : Type*} [CommRing R] {m n : ℕ}
     (q : Finset (Fin m) × Finset (Fin n)) : ExtMod R m n :=
   fun q' => if q' = q then 1 else 0
 
-private lemma mapExt_extBasisVec {R S : Type*} [CommRing R] [CommRing S] (φ : R →+* S)
+lemma mapExt_extBasisVec {R S : Type*} [CommRing R] [CommRing S] (φ : R →+* S)
     {m n : ℕ} (q : Finset (Fin m) × Finset (Fin n)) :
     ExtMod.mapExt φ (extBasisVec q) = extBasisVec q := by
   ext q'
   simp only [ExtMod.mapExt_apply, extBasisVec]
   split_ifs <;> simp
 
-private abbrev strandIdx (m n p r i : ℕ) : Type :=
+abbrev strandIdx (m n p r i : ℕ) : Type :=
   { q : Finset (Fin m) × Finset (Fin n) //
       ExtMod.elemWeight p q.1 q.2 = (r : ℤ) + (i : ℤ) * (p : ℤ) }
 
-private def embedStrand {R : Type*} [CommRing R] {m n : ℕ} (p r i : ℕ)
+def embedStrand {R : Type*} [CommRing R] {m n : ℕ} (p r i : ℕ)
     (v : strandIdx m n p r i → R) : ExtMod R m n :=
   fun q =>
     if hq : ExtMod.elemWeight p q.1 q.2 = (r : ℤ) + (i : ℤ) * (p : ℤ) then
       v ⟨q, hq⟩
     else 0
 
-private def projStrand {R : Type*} [CommRing R] {m n : ℕ} (p r i : ℕ)
+def projStrand {R : Type*} [CommRing R] {m n : ℕ} (p r i : ℕ)
     (x : ExtMod R m n) : strandIdx m n p r i → R :=
   fun q => x q.1
 
-private lemma embedStrand_isWeight {R : Type*} [CommRing R] {m n : ℕ} (p r i : ℕ)
+lemma embedStrand_isWeight {R : Type*} [CommRing R] {m n : ℕ} (p r i : ℕ)
     (v : strandIdx m n p r i → R) :
     ExtMod.IsWeight p ((r : ℤ) + (i : ℤ) * (p : ℤ)) (embedStrand p r i v) := by
   intro S I hne
   simp [embedStrand, hne]
 
-private lemma projStrand_embedStrand {R : Type*} [CommRing R] {m n : ℕ} (p r i : ℕ)
+lemma projStrand_embedStrand {R : Type*} [CommRing R] {m n : ℕ} (p r i : ℕ)
     (v : strandIdx m n p r i → R) :
     projStrand p r i (embedStrand p r i v) = v := by
   ext ⟨q, hq⟩
   simp [projStrand, embedStrand, hq]
 
-private lemma embedStrand_projStrand {R : Type*} [CommRing R] {m n : ℕ} (p r i : ℕ)
+lemma embedStrand_projStrand {R : Type*} [CommRing R] {m n : ℕ} (p r i : ℕ)
     {x : ExtMod R m n} (hx : ExtMod.IsWeight p ((r : ℤ) + (i : ℤ) * (p : ℤ)) x) :
     embedStrand p r i (projStrand p r i x) = x := by
   ext ⟨S, I⟩
@@ -1981,7 +1985,7 @@ private lemma embedStrand_projStrand {R : Type*} [CommRing R] {m n : ℕ} (p r i
   · rfl
   · exact (hx S I hq).symm
 
-private lemma embedStrand_eq_sum {R : Type*} [CommRing R] {m n : ℕ} (p r i : ℕ)
+lemma embedStrand_eq_sum {R : Type*} [CommRing R] {m n : ℕ} (p r i : ℕ)
     (v : strandIdx m n p r i → R) :
     embedStrand p r i v = ∑ q : strandIdx m n p r i, v q • extBasisVec q.1 := by
   ext q'
@@ -2001,12 +2005,12 @@ private lemma embedStrand_eq_sum {R : Type*} [CommRing R] {m n : ℕ} (p r i : �
     have hval : q' ≠ b.1 := fun h => hq' (h ▸ b.2)
     simp [hval]
 
-private def koszulStrandMatrix {R : Type*} [CommRing R] {m n : ℕ}
+def koszulStrandMatrix {R : Type*} [CommRing R] {m n : ℕ}
     (p r : ℕ) (u : Fin n → Fin m → R) (τ : Fin n → R) (i : ℕ) :
     Matrix (strandIdx m n p r (i + 1)) (strandIdx m n p r i) R :=
   fun q₁ q₂ => ExtMod.koszulDiff p u τ (extBasisVec q₂.1) q₁.1
 
-private lemma koszulStrandMatrix_mulVec {R : Type*} [CommRing R] {m n p r : ℕ}
+lemma koszulStrandMatrix_mulVec {R : Type*} [CommRing R] {m n p r : ℕ}
     (hp : 1 ≤ p) (u : Fin n → Fin m → R) (τ : Fin n → R) (i : ℕ)
     (v : strandIdx m n p r i → R) :
     embedStrand p r (i + 1) (koszulStrandMatrix p r u τ i *ᵥ v) =
@@ -2025,7 +2029,7 @@ private lemma koszulStrandMatrix_mulVec {R : Type*} [CommRing R] {m n p r : ℕ}
   rw [map_smul, Pi.smul_apply, smul_eq_mul, mul_comm]
   rfl
 
-private def koszulStrandComplex {R : Type*} [CommRing R] {m n p : ℕ} [CharP R p]
+def koszulStrandComplex {R : Type*} [CommRing R] {m n p : ℕ} [CharP R p]
     (hp : p.Prime) (hp2 : 2 < p) (r : ℕ)
     (u : Fin n → Fin m → R) (τ : Fin n → R) : BoundedFreeComplex R where
   bound := 2 * m + p * n
@@ -2075,7 +2079,7 @@ private def koszulStrandComplex {R : Type*} [CommRing R] {m n p : ℕ} [CharP R 
     · intro b _ hne; simp [v, hne]
     · intro hnot; exact absurd (Finset.mem_univ q₂) hnot
 
-private lemma koszulStrandComplex_map_d {R S : Type*} [CommRing R] [CommRing S] (φ : R →+* S)
+lemma koszulStrandComplex_map_d {R S : Type*} [CommRing R] [CommRing S] (φ : R →+* S)
     {m n p : ℕ} [CharP R p] (hp : p.Prime) (hp2 : 2 < p) (r : ℕ)
     (u : Fin n → Fin m → R) (τ : Fin n → R) (i : ℕ) :
     ((koszulStrandComplex hp hp2 r u τ).map φ).d i =
@@ -2086,14 +2090,14 @@ private lemma koszulStrandComplex_map_d {R S : Type*} [CommRing R] [CommRing S] 
   have h1 := congrFun (ExtMod.mapExt_koszulDiff φ p u τ (extBasisVec q₂.1)) q₁.1
   simpa only [ExtMod.mapExt_apply, mapExt_extBasisVec] using h1
 
-private lemma elemWeight_nonneg {m n p : ℕ} (hp2 : 2 < p)
+lemma elemWeight_nonneg {m n p : ℕ} (hp2 : 2 < p)
     (S : Finset (Fin m)) (I : Finset (Fin n)) :
     0 ≤ ExtMod.elemWeight p S I := by
   unfold ExtMod.elemWeight
   have h1 : (0 : ℤ) ≤ (p : ℤ) - 2 := by omega
   nlinarith [Nat.cast_nonneg (α := ℤ) S.card, Nat.cast_nonneg (α := ℤ) I.card]
 
-private lemma eq_zero_of_isWeight_neg {R : Type*} [CommRing R] {m n p : ℕ} (hp2 : 2 < p)
+lemma eq_zero_of_isWeight_neg {R : Type*} [CommRing R] {m n p : ℕ} (hp2 : 2 < p)
     {h : ℤ} (hneg : h < 0) {x : ExtMod R m n} (hx : ExtMod.IsWeight p h x) :
     x = 0 := by
   ext ⟨S, I⟩

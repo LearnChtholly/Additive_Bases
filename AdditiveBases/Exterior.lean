@@ -1,3 +1,5 @@
+module
+
 /-
   AdditiveBases/Exterior.lean
   The finite free R-module `ExtMod R m n = Finset (Fin m) × Finset (Fin n) → R`
@@ -9,7 +11,9 @@
   - Weighted Koszul differential `koszulDiff p u τ` with `D^2 = 0`, weight shift `+p`,
     and base change along any ring homomorphism `φ : R →+* S`.
 -/
-import AdditiveBases.SqZeroAlg
+public import AdditiveBases.SqZeroAlg
+
+@[expose] public section
 
 noncomputable section
 

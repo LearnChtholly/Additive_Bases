@@ -1,3 +1,5 @@
+module
+
 /-
   AdditiveBases.lean
   Root module for the Lean 4 formalization of:
@@ -14,12 +16,12 @@
   - `AdditiveBases.Theorem2`        : Theorem 2 (`N(U) ≠ 0`) and "A further consequence" (`f N(U) = 0 ↔ f ∈ (u₁,...,uₙ)`)
   - `AdditiveBases.Applications`    : Theorem 1 (additive bases + prescribed coeffs) & Corollary 8 (list versions)
 -/
-import AdditiveBases.SqZeroAlg
-import AdditiveBases.Exterior
-import AdditiveBases.Cohomology
-import AdditiveBases.OneDirection
-import AdditiveBases.Fiber
-import AdditiveBases.FirstWeight
-import AdditiveBases.Nullstellensatz
-import AdditiveBases.Theorem2
-import AdditiveBases.Applications
+public import AdditiveBases.SqZeroAlg
+public import AdditiveBases.Exterior
+public import AdditiveBases.Cohomology
+public import AdditiveBases.OneDirection
+public import AdditiveBases.Fiber
+public import AdditiveBases.FirstWeight
+public import AdditiveBases.Nullstellensatz
+public import AdditiveBases.Theorem2
+public import AdditiveBases.Applications

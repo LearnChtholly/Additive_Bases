@@ -1,3 +1,5 @@
+module
+
 /-
   AdditiveBases/FirstWeight.lean
   Proposition 7 (Section 6 of "Additive bases over prime fields via a weighted Koszul complex"):
@@ -6,11 +8,13 @@
     `H^h(C) = 0` for all `h < B(U)`, and
     `H^h(C₀) = 0` for all `h < B(U) - p n`.
 -/
-import AdditiveBases.Cohomology
-import AdditiveBases.Fiber
-import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
-import Mathlib.Algebra.CharP.Frobenius
-import Mathlib.Algebra.Polynomial.FieldDivision
+public import AdditiveBases.Cohomology
+public import AdditiveBases.Fiber
+public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
+public import Mathlib.Algebra.CharP.Frobenius
+public import Mathlib.Algebra.Polynomial.FieldDivision
+
+@[expose] public section
 
 noncomputable section
 
@@ -645,7 +649,7 @@ lemma cohomVanishes_C0_of_C {K : Type*} [Field K] {m n p : ℕ} [CharP K p] (hp 
   simpa only [hu0, hτ0'] using hfinal
 
 /-- Every element of an algebraically closed field of char `p` has a `p`-th root. -/
-private lemma exists_pth_root_algClosed {F : Type*} [Field F] [IsAlgClosed F]
+lemma exists_pth_root_algClosed {F : Type*} [Field F] [IsAlgClosed F]
     {p : ℕ} (hp : p.Prime) (a : F) : ∃ β : F, β ^ p = a := by
   let q : Polynomial F := Polynomial.X ^ p - Polynomial.C a
   have hdeg : q.degree ≠ 0 := by
@@ -665,7 +669,7 @@ private lemma exists_pth_root_algClosed {F : Type*} [Field F] [IsAlgClosed F]
   exact hβ
 
 /-- Sum of `p`-th powers equals `p`-th power of sum in characteristic `p`. -/
-private lemma finset_sum_pow_char {R : Type*} [CommRing R] {p : ℕ} [CharP R p] (hp : p.Prime)
+lemma finset_sum_pow_char {R : Type*} [CommRing R] {p : ℕ} [CharP R p] (hp : p.Prime)
     {ι : Type*} (s : Finset ι) (f : ι → R) :
     (∑ i ∈ s, f i) ^ p = ∑ i ∈ s, (f i) ^ p := by
   have : Fact p.Prime := ⟨hp⟩
@@ -677,7 +681,7 @@ private lemma finset_sum_pow_char {R : Type*} [CommRing R] {p : ℕ} [CharP R p]
 /-- List-product survival: if `L` is a list of elements in `S` and `(L.map l).prod • z` IS a boundary
     while `z` is NOT a boundary, then some prefix `y` is not a boundary and `l a₀ • y` is a boundary
     for some `a₀ ∈ S` (with `cohomAnn z ≤ cohomAnn y`). -/
-private lemma exists_step_annihilated {R : Type*} [CommRing R] {m n p : ℕ}
+lemma exists_step_annihilated {R : Type*} [CommRing R] {m n p : ℕ}
     (D : ExtMod R m n →ₗ[R] ExtMod R m n) (h : ℤ)
     (l : Fin m → R) (z : ExtMod R m n)
     (hz_cyc : IsCycle p D h z) (hz_nb : ¬ IsBoundary p D h z)
@@ -704,7 +708,7 @@ private lemma exists_step_annihilated {R : Type*} [CommRing R] {m n p : ℕ}
       · simpa only [List.map_cons, List.prod_cons, mul_smul] using hkill
 
 /-- Lift inequality for `B(U)`: projecting `U` onto `I = Sᶜ` gives `B(U) ≤ |S| + B(U')`. -/
-private lemma BU_le_card_add_BU_proj {F : Type*} [Field F] {p m n m' r : ℕ}
+lemma BU_le_card_add_BU_proj {F : Type*} [Field F] {p m n m' r : ℕ}
     (u : Fin n → Fin m → F) (hli : LinearIndependent F u)
     (S : Finset (Fin m))
     (hr : r = Module.finrank F (supportedOn (rowSpace (Matrix.of u)) S))
@@ -798,7 +802,7 @@ private lemma BU_le_card_add_BU_proj {F : Type*} [Field F] {p m n m' r : ℕ}
 
 /-- Extend a subspace `L ≤ (Fin n → K)` of dimension `q` to an invertible matrix `P`
     whose first `q` rows are a basis of `L` (so `P * Q = 1` and `Q * P = 1`). -/
-private lemma exists_matrix_extending_subspace {K : Type*} [Field K] {n : ℕ}
+lemma exists_matrix_extending_subspace {K : Type*} [Field K] {n : ℕ}
     (L : Submodule K (Fin n → K)) :
     let q := Module.finrank K L
     ∃ (P Q : Matrix (Fin n) (Fin n) K),

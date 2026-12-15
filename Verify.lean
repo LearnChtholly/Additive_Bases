@@ -1,8 +1,12 @@
+module
+
 /-
   Verify.lean
   Axiom audit and concrete non-vacuity instantiation check for the AdditiveBases formalization.
 -/
-import AdditiveBases
+public import AdditiveBases
+
+@[expose] public section
 
 #print axioms AdditiveBases.lemma3_vanishing
 #print axioms AdditiveBases.lemma3_connecting_lift

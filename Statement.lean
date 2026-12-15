@@ -1,10 +1,14 @@
+module
+
 /-
 Copyright 2026 Ziyang Zhou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import Mathlib.Data.ZMod.Basic
-import Mathlib.LinearAlgebra.Matrix.ToLin
-import Mathlib.Algebra.Group.Pointwise.Set.BigOperators
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.LinearAlgebra.Matrix.ToLin
+public import Mathlib.Algebra.Group.Pointwise.Set.BigOperators
+
+@[expose] public section
 
 /-!
 # Shared Definitions for the Additive Basis Conjecture Formalization

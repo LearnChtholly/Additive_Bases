@@ -1,3 +1,5 @@
+module
+
 /-
   AdditiveBases/Theorem2.lean
   Section 7 of "Additive bases over prime fields via a weighted Koszul complex":
@@ -9,8 +11,10 @@
     For homogeneous `f ∈ A_k`, if `B(U) > 2(p - 1)n - p + 2k`, then
     `f * N(U) = 0 ↔ f ∈ (u₁, ..., uₙ)`.
 -/
-import AdditiveBases.FirstWeight
-import AdditiveBases.Nullstellensatz
+public import AdditiveBases.FirstWeight
+public import AdditiveBases.Nullstellensatz
+
+@[expose] public section
 
 noncomputable section
 
@@ -121,10 +125,10 @@ lemma cohomVanishes_partialTau {K : Type*} [Field K] {m n p : ℕ} [CharP K p]
 /-! ### Explicit representatives `w_i = f * (u_0 ... u_{i-1})^{p-1} e_i ∧ ... ∧ e_{n-1}` -/
 
 /-- Tail exterior basis subset `{j : Fin n | i ≤ j}`. -/
-private def tailSet (n i : ℕ) : Finset (Fin n) :=
+def tailSet (n i : ℕ) : Finset (Fin n) :=
   Finset.univ.filter fun j : Fin n => i ≤ (j : ℕ)
 
-private lemma tailSet_card {n i : ℕ} (hi : i ≤ n) : (tailSet n i).card = n - i := by
+lemma tailSet_card {n i : ℕ} (hi : i ≤ n) : (tailSet n i).card = n - i := by
   have hbij : (tailSet n i).card = (Finset.univ : Finset (Fin (n - i))).card := by
     refine Finset.card_bij (fun (j : Fin n) (hj : j ∈ tailSet n i) =>
       (⟨(j : ℕ) - i, by have := (Finset.mem_filter.mp hj).2; omega⟩ : Fin (n - i)))
@@ -140,12 +144,12 @@ private lemma tailSet_card {n i : ℕ} (hi : i ≤ n) : (tailSet n i).card = n -
   simpa using hbij
 
 /-- Prefix product `f * ∏_{j < i} u_j^{p-1}` in `SqZeroAlg K m`. -/
-private def prefixProd {K : Type*} [CommRing K] {m n : ℕ} (p : ℕ)
+def prefixProd {K : Type*} [CommRing K] {m n : ℕ} (p : ℕ)
     (u : Fin n → Fin m → K) (f : SqZeroAlg K m) (i : ℕ) : SqZeroAlg K m :=
   f * ∏ j ∈ Finset.univ.filter (fun j : Fin n => (j : ℕ) < i),
         (SqZeroAlg.linForm (u j)) ^ (p - 1)
 
-private lemma prefixProd_zero {K : Type*} [CommRing K] {m n : ℕ} (p : ℕ)
+lemma prefixProd_zero {K : Type*} [CommRing K] {m n : ℕ} (p : ℕ)
     (u : Fin n → Fin m → K) (f : SqZeroAlg K m) :
     prefixProd p u f 0 = f := by
   unfold prefixProd
@@ -153,7 +157,7 @@ private lemma prefixProd_zero {K : Type*} [CommRing K] {m n : ℕ} (p : ℕ)
     ext j; simp
   rw [hempty, Finset.prod_empty, mul_one]
 
-private lemma prefixProd_full {K : Type*} [CommRing K] {m n : ℕ} (p : ℕ)
+lemma prefixProd_full {K : Type*} [CommRing K] {m n : ℕ} (p : ℕ)
     (u : Fin n → Fin m → K) (f : SqZeroAlg K m) :
     prefixProd p u f n = f * prodPow p u := by
   unfold prefixProd prodPow
@@ -161,7 +165,7 @@ private lemma prefixProd_full {K : Type*} [CommRing K] {m n : ℕ} (p : ℕ)
     ext j; simp
   rw [huniv]
 
-private lemma prefixProd_succ {K : Type*} [CommRing K] {m n : ℕ} (p : ℕ)
+lemma prefixProd_succ {K : Type*} [CommRing K] {m n : ℕ} (p : ℕ)
     (u : Fin n → Fin m → K) (f : SqZeroAlg K m) {i : ℕ} (hi : i < n) :
     prefixProd p u f (i + 1) =
       (SqZeroAlg.linForm (u ⟨i, hi⟩)) ^ (p - 1) * prefixProd p u f i := by
@@ -176,7 +180,7 @@ private lemma prefixProd_succ {K : Type*} [CommRing K] {m n : ℕ} (p : ℕ)
   rw [hset, Finset.prod_insert hnot]
   ring
 
-private lemma prefixProd_isHomog {K : Type*} [CommRing K] {m n : ℕ} (p k : ℕ)
+lemma prefixProd_isHomog {K : Type*} [CommRing K] {m n : ℕ} (p k : ℕ)
     (u : Fin n → Fin m → K) {f : SqZeroAlg K m} (hf : f.IsHomog k) {i : ℕ} (hi : i ≤ n) :
     (prefixProd p u f i).IsHomog (k + i * (p - 1)) := by
   unfold prefixProd
@@ -202,11 +206,11 @@ private lemma prefixProd_isHomog {K : Type*} [CommRing K] {m n : ℕ} (p k : ℕ
   exact hf.mul hprod
 
 /-- Constant-coefficient element `a ⊗ e_I` in `ExtMod (MvPolynomial (Fin d) K) m n`. -/
-private def constElem {K : Type*} [CommRing K] {m n : ℕ} (d : ℕ)
+def constElem {K : Type*} [CommRing K] {m n : ℕ} (d : ℕ)
     (a : SqZeroAlg K m) (I : Finset (Fin n)) : ExtMod (MvPolynomial (Fin d) K) m n :=
   fun q => if q.2 = I then MvPolynomial.C (a.coeff q.1) else 0
 
-private lemma constElem_isWeight {K : Type*} [CommRing K] {m n p e : ℕ} (d : ℕ)
+lemma constElem_isWeight {K : Type*} [CommRing K] {m n p e : ℕ} (d : ℕ)
     {a : SqZeroAlg K m} (ha : a.IsHomog e) (I : Finset (Fin n)) :
     ExtMod.IsWeight p (2 * (e : ℤ) + ((p : ℤ) - 2) * (I.card : ℤ)) (constElem d a I) := by
   intro S J hne
@@ -221,14 +225,14 @@ private lemma constElem_isWeight {K : Type*} [CommRing K] {m n p e : ℕ} (d : �
     rw [ha S hSe, map_zero]
   · rfl
 
-private lemma mapExt_evalLastHom_constElem {K : Type*} [CommRing K] {m n : ℕ} (i : ℕ)
+lemma mapExt_evalLastHom_constElem {K : Type*} [CommRing K] {m n : ℕ} (i : ℕ)
     (a : SqZeroAlg K m) (I : Finset (Fin n)) :
     ExtMod.mapExt (evalLastHom K i) (constElem (i + 1) a I) = constElem i a I := by
   ext ⟨S, J⟩
   simp only [ExtMod.mapExt_apply, constElem]
   split_ifs <;> simp
 
-private lemma mulA_constElem {K : Type*} [CommRing K] {m n : ℕ} (d : ℕ)
+lemma mulA_constElem {K : Type*} [CommRing K] {m n : ℕ} (d : ℕ)
     (b a : SqZeroAlg K m) (I : Finset (Fin n)) :
     ExtMod.mulA (SqZeroAlg.map MvPolynomial.C b) (constElem d a I) = constElem d (b * a) I := by
   ext ⟨S, J⟩
@@ -238,7 +242,7 @@ private lemma mulA_constElem {K : Type*} [CommRing K] {m n : ℕ} (d : ℕ)
   · rfl
   · simp
 
-private lemma eps_constElem_of_mem {K : Type*} [CommRing K] {m n : ℕ} (d : ℕ)
+lemma eps_constElem_of_mem {K : Type*} [CommRing K] {m n : ℕ} (d : ℕ)
     (a : SqZeroAlg K m) {I : Finset (Fin n)} {j : Fin n} (hj : j ∈ I) :
     ExtMod.eps j (constElem d a I) = 0 := by
   ext ⟨S, J⟩
@@ -251,7 +255,7 @@ private lemma eps_constElem_of_mem {K : Type*} [CommRing K] {m n : ℕ} (d : ℕ
   · simp
   · rfl
 
-private lemma iota_constElem_of_notMem {K : Type*} [CommRing K] {m n : ℕ} (d : ℕ)
+lemma iota_constElem_of_notMem {K : Type*} [CommRing K] {m n : ℕ} (d : ℕ)
     (a : SqZeroAlg K m) {I : Finset (Fin n)} {j : Fin n} (hj : j ∉ I) :
     ExtMod.iota j (constElem d a I) = 0 := by
   ext ⟨S, J⟩
@@ -262,7 +266,7 @@ private lemma iota_constElem_of_notMem {K : Type*} [CommRing K] {m n : ℕ} (d :
     rw [ite_eq_right hne, mul_zero]
   · rw [ite_eq_right hjJ]
 
-private lemma iota_constElem_tailSet {K : Type*} [CommRing K] {m n : ℕ} (d : ℕ)
+lemma iota_constElem_tailSet {K : Type*} [CommRing K] {m n : ℕ} (d : ℕ)
     (a : SqZeroAlg K m) {i : ℕ} (hi : i < n) :
     ExtMod.iota (⟨i, hi⟩ : Fin n) (constElem d a (tailSet n i)) =
       constElem d a (tailSet n (i + 1)) := by
@@ -302,7 +306,7 @@ private lemma iota_constElem_tailSet {K : Type*} [CommRing K] {m n : ℕ} (d : �
 
 /-- Connecting step identity in Section 7:
     `D_{i+1}(z_{i+1}) = t_i • w_{i+1}` (with sign `+1`!). -/
-private lemma koszulDiff_constElem_step {K : Type*} [CommRing K] {m n p : ℕ}
+lemma koszulDiff_constElem_step {K : Type*} [CommRing K] {m n p : ℕ}
     [CharP K p] (hp : p.Prime)
     (u : Fin n → Fin m → K) (f : SqZeroAlg K m) {i : ℕ} (hi : i < n) :
     ExtMod.koszulDiff p (fun j a => MvPolynomial.C (u j a)) (partialTau K (i + 1))
@@ -374,7 +378,7 @@ private lemma koszulDiff_constElem_step {K : Type*} [CommRing K] {m n p : ℕ}
 
 /-- Base case `i = 0`: if `f e_0 ∧ ... ∧ e_{n-1}` is a boundary in `C_0`,
     then `f ∈ (u_0, ..., u_{n-1})` in `SqZeroAlg K m`. -/
-private lemma mem_ideal_of_constElem_zero_boundary {K : Type*} [CommRing K] {m n p : ℕ}
+lemma mem_ideal_of_constElem_zero_boundary {K : Type*} [CommRing K] {m n p : ℕ}
     (u : Fin n → Fin m → K) (f : SqZeroAlg K m) (h : ℤ)
     (hbdry : IsBoundary p
       (ExtMod.koszulDiff p (fun j a => MvPolynomial.C (u j a)) (partialTau K 0)) h

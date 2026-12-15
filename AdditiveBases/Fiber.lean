@@ -1,3 +1,5 @@
+module
+
 /-
   AdditiveBases/Fiber.lean
   Lemma 6 of "Additive bases over prime fields via a weighted Koszul complex":
@@ -5,11 +7,13 @@
   then the fiber at `λ_i = β_i^p` (`β ≠ 0`) has no cohomology below weight `|S| + b'`,
   where `S = supp(∑_i β_i u_i)`.
 -/
-import AdditiveBases.OneDirection
-import Mathlib.LinearAlgebra.Matrix.Transvection
-import Mathlib.LinearAlgebra.Basis.VectorSpace
-import Mathlib.RingTheory.MvPolynomial.Homogeneous
-import Mathlib.Algebra.CharP.Lemmas
+public import AdditiveBases.OneDirection
+public import Mathlib.LinearAlgebra.Matrix.Transvection
+public import Mathlib.LinearAlgebra.Basis.VectorSpace
+public import Mathlib.RingTheory.MvPolynomial.Homogeneous
+public import Mathlib.Algebra.CharP.Lemmas
+
+@[expose] public section
 
 noncomputable section
 
@@ -44,10 +48,10 @@ lemma koszulDiff_eq_genDiff (p : ℕ) (u : Fin n → Fin m → R) (τ : Fin n �
 def transvOp (i j : Fin n) (c : R) : ExtMod R m n →ₗ[R] ExtMod R m n :=
   LinearMap.id + c • (ExtMod.eps i ∘ₗ ExtMod.iota j)
 
-private lemma transvOp_apply (i j : Fin n) (c : R) (x : ExtMod R m n) :
+lemma transvOp_apply (i j : Fin n) (c : R) (x : ExtMod R m n) :
     transvOp i j c x = x + c • ExtMod.eps i (ExtMod.iota j x) := rfl
 
-private lemma eps_iota_sq_of_ne {i j : Fin n} (hij : i ≠ j) (x : ExtMod R m n) :
+lemma eps_iota_sq_of_ne {i j : Fin n} (hij : i ≠ j) (x : ExtMod R m n) :
     ExtMod.eps i (ExtMod.iota j (ExtMod.eps i (ExtMod.iota j x))) = 0 := by
   have h1 : ExtMod.iota j (ExtMod.eps i (ExtMod.iota j x)) =
       -ExtMod.eps i (ExtMod.iota j (ExtMod.iota j x)) := by
@@ -56,7 +60,7 @@ private lemma eps_iota_sq_of_ne {i j : Fin n} (hij : i ≠ j) (x : ExtMod R m n)
     exact eq_neg_of_add_eq_zero_right h
   rw [h1, ExtMod.iota_self, map_zero, neg_zero, map_zero]
 
-private lemma transvOp_comp_neg {i j : Fin n} (hij : i ≠ j) (c : R) (x : ExtMod R m n) :
+lemma transvOp_comp_neg {i j : Fin n} (hij : i ≠ j) (c : R) (x : ExtMod R m n) :
     transvOp i j c (transvOp i j (-c) x) = x := by
   simp only [transvOp_apply, map_add, neg_smul, map_neg, map_smul,
     eps_iota_sq_of_ne hij, smul_zero, add_zero]
@@ -70,7 +74,7 @@ def transvEquiv {i j : Fin n} (hij : i ≠ j) (c : R) : ExtMod R m n ≃ₗ[R] E
       have h := transvOp_comp_neg hij (-c) x
       simpa using h)
 
-private lemma transvOp_isWeight {p : ℕ} {h : ℤ} (i j : Fin n) (c : R)
+lemma transvOp_isWeight {p : ℕ} {h : ℤ} (i j : Fin n) (c : R)
     {x : ExtMod R m n} (hx : ExtMod.IsWeight p h x) :
     ExtMod.IsWeight p h (transvOp i j c x) := by
   rw [transvOp_apply]
@@ -80,12 +84,12 @@ private lemma transvOp_isWeight {p : ℕ} {h : ℤ} (i j : Fin n) (c : R)
   rw [heq] at h1
   exact h1.smul c
 
-private lemma transvOp_mulA (i j : Fin n) (c : R) (g : SqZeroAlg R m) (x : ExtMod R m n) :
+lemma transvOp_mulA (i j : Fin n) (c : R) (g : SqZeroAlg R m) (x : ExtMod R m n) :
     transvOp i j c (ExtMod.mulA g x) = ExtMod.mulA g (transvOp i j c x) := by
   simp only [transvOp_apply, ExtMod.iota_mulA, ExtMod.eps_mulA, ExtMod.mulA_add_right,
     ExtMod.mulA_smul_right]
 
-private lemma transvOp_conj_eps {i j : Fin n} (hij : i ≠ j) (c : R) (k : Fin n) (x : ExtMod R m n) :
+lemma transvOp_conj_eps {i j : Fin n} (hij : i ≠ j) (c : R) (k : Fin n) (x : ExtMod R m n) :
     transvOp i j c (ExtMod.eps k (transvOp i j (-c) x)) =
       ExtMod.eps k x + if k = j then c • ExtMod.eps i x else 0 := by
   have hcomm : ExtMod.eps i (ExtMod.iota j (ExtMod.eps k x)) -
@@ -122,7 +126,7 @@ private lemma transvOp_conj_eps {i j : Fin n} (hij : i ≠ j) (c : R) (k : Fin n
   rw [hstep, hcomm]
   split_ifs <;> simp
 
-private lemma transvOp_conj_iota {i j : Fin n} (hij : i ≠ j) (c : R) (k : Fin n) (x : ExtMod R m n) :
+lemma transvOp_conj_iota {i j : Fin n} (hij : i ≠ j) (c : R) (k : Fin n) (x : ExtMod R m n) :
     transvOp i j c (ExtMod.iota k (transvOp i j (-c) x)) =
       ExtMod.iota k x - if k = i then c • ExtMod.iota j x else 0 := by
   have hcomm : ExtMod.eps i (ExtMod.iota j (ExtMod.iota k x)) -
@@ -157,7 +161,7 @@ private lemma transvOp_conj_iota {i j : Fin n} (hij : i ≠ j) (c : R) (k : Fin 
   rw [hstep, hcomm, smul_neg, sub_eq_add_neg]
   split_ifs <;> simp
 
-private lemma transvOp_conj_genDiff {i j : Fin n} (hij : i ≠ j) (c : R)
+lemma transvOp_conj_genDiff {i j : Fin n} (hij : i ≠ j) (c : R)
     (a b : Fin n → SqZeroAlg R m) (x : ExtMod R m n) :
     transvOp i j c (genDiff a b (transvOp i j (-c) x)) =
       genDiff (fun k => a k + if k = i then c • a j else 0)
@@ -240,16 +244,16 @@ def diagAllOp (D : Fin n → R) : ExtMod R m n →ₗ[R] ExtMod R m n where
   map_add' x y := by ext ⟨S, I⟩; simp [mul_add]
   map_smul' r x := by ext ⟨S, I⟩; simp [mul_left_comm]
 
-private lemma diagAllOp_apply (D : Fin n → R) (x : ExtMod R m n)
+lemma diagAllOp_apply (D : Fin n → R) (x : ExtMod R m n)
     (S : Finset (Fin m)) (I : Finset (Fin n)) :
     diagAllOp D x (S, I) = (∏ i ∈ I, D i) * x (S, I) := rfl
 
-private lemma diagAllOp_isWeight {p : ℕ} {h : ℤ} (D : Fin n → R)
+lemma diagAllOp_isWeight {p : ℕ} {h : ℤ} (D : Fin n → R)
     {x : ExtMod R m n} (hx : ExtMod.IsWeight p h x) :
     ExtMod.IsWeight p h (diagAllOp D x) := fun S I hne => by
   simp [diagAllOp_apply, hx S I hne]
 
-private lemma diagAllOp_mulA (D : Fin n → R) (g : SqZeroAlg R m) (x : ExtMod R m n) :
+lemma diagAllOp_mulA (D : Fin n → R) (g : SqZeroAlg R m) (x : ExtMod R m n) :
     diagAllOp D (ExtMod.mulA g x) = ExtMod.mulA g (diagAllOp D x) := by
   ext ⟨S, I⟩
   simp only [diagAllOp_apply, ExtMod.mulA_apply, Finset.mul_sum]
@@ -473,23 +477,23 @@ section PolySyzygy
 variable {K : Type*} [CommRing K]
 
 /-- Evaluate `X (Fin.last n) ↦ 0` and `X (i.castSucc) ↦ X i`. -/
-private def evalLast0 {n : ℕ} : MvPolynomial (Fin (n + 1)) K →ₐ[K] MvPolynomial (Fin n) K :=
+def evalLast0 {n : ℕ} : MvPolynomial (Fin (n + 1)) K →ₐ[K] MvPolynomial (Fin n) K :=
   MvPolynomial.aeval fun k : Fin (n + 1) =>
     if hk : k = Fin.last n then 0 else MvPolynomial.X (k.castPred hk)
 
 /-- Embed `MvPolynomial (Fin n) K → MvPolynomial (Fin (n + 1)) K` along `Fin.castSucc`. -/
-private def liftLast {n : ℕ} : MvPolynomial (Fin n) K →ₐ[K] MvPolynomial (Fin (n + 1)) K :=
+def liftLast {n : ℕ} : MvPolynomial (Fin n) K →ₐ[K] MvPolynomial (Fin (n + 1)) K :=
   MvPolynomial.rename Fin.castSucc
 
-private lemma evalLast0_X_castSucc {n : ℕ} (i : Fin n) :
+lemma evalLast0_X_castSucc {n : ℕ} (i : Fin n) :
     evalLast0 (MvPolynomial.X i.castSucc : MvPolynomial (Fin (n + 1)) K) = MvPolynomial.X i := by
   simp [evalLast0, Fin.castSucc_ne_last]
 
-private lemma evalLast0_X_last {n : ℕ} :
+lemma evalLast0_X_last {n : ℕ} :
     evalLast0 (MvPolynomial.X (Fin.last n) : MvPolynomial (Fin (n + 1)) K) = 0 := by
   simp [evalLast0]
 
-private lemma evalLast0_liftLast {n : ℕ} (P : MvPolynomial (Fin n) K) :
+lemma evalLast0_liftLast {n : ℕ} (P : MvPolynomial (Fin n) K) :
     evalLast0 (liftLast P) = P := by
   induction P using MvPolynomial.induction_on with
   | C a => simp [evalLast0, liftLast]
@@ -498,14 +502,14 @@ private lemma evalLast0_liftLast {n : ℕ} (P : MvPolynomial (Fin n) K) :
       rw [map_mul, map_mul, hp]
       simp [liftLast, evalLast0_X_castSucc]
 
-private lemma liftLast_eq_aeval {n : ℕ} (P : MvPolynomial (Fin n) K) :
+lemma liftLast_eq_aeval {n : ℕ} (P : MvPolynomial (Fin n) K) :
     liftLast P = MvPolynomial.aeval (fun i : Fin n => (MvPolynomial.X i.castSucc : MvPolynomial (Fin (n + 1)) K)) P := by
   induction P using MvPolynomial.induction_on with
   | C a => simp [liftLast]
   | add p q hp hq => rw [map_add, map_add, hp, hq]
   | mul_X p i hp => rw [map_mul, map_mul, hp]; simp [liftLast]
 
-private lemma liftLast_isHomogeneous {n d : ℕ} {P : MvPolynomial (Fin n) K}
+lemma liftLast_isHomogeneous {n d : ℕ} {P : MvPolynomial (Fin n) K}
     (hP : P.IsHomogeneous d) : (liftLast P).IsHomogeneous d := by
   rw [liftLast_eq_aeval]
   have h2 := MvPolynomial.IsHomogeneous.aeval hP
@@ -513,7 +517,7 @@ private lemma liftLast_isHomogeneous {n d : ℕ} {P : MvPolynomial (Fin n) K}
     (fun i => MvPolynomial.isHomogeneous_X _ _)
   simpa [mul_one] using h2
 
-private lemma evalLast0_isHomogeneous {n d : ℕ} {P : MvPolynomial (Fin (n + 1)) K}
+lemma evalLast0_isHomogeneous {n d : ℕ} {P : MvPolynomial (Fin (n + 1)) K}
     (hP : P.IsHomogeneous d) : (evalLast0 P).IsHomogeneous d := by
   let g : Fin (n + 1) → MvPolynomial (Fin n) K :=
     fun k => if hk : k = Fin.last n then 0 else MvPolynomial.X (k.castPred hk)
@@ -527,13 +531,13 @@ private lemma evalLast0_isHomogeneous {n d : ℕ} {P : MvPolynomial (Fin (n + 1)
   simpa [evalLast0, g, mul_one] using h2
 
 /-- Quotient by `X (Fin.last n)` on terms divisible by `X (Fin.last n)`. -/
-private def divLast {n : ℕ} (P : MvPolynomial (Fin (n + 1)) K) : MvPolynomial (Fin (n + 1)) K :=
+def divLast {n : ℕ} (P : MvPolynomial (Fin (n + 1)) K) : MvPolynomial (Fin (n + 1)) K :=
   ∑ s ∈ P.support,
     if 0 < s (Fin.last n) then
       MvPolynomial.monomial (s - Finsupp.single (Fin.last n) 1) (P.coeff s)
     else 0
 
-private lemma divLast_isHomogeneous {n d : ℕ} {P : MvPolynomial (Fin (n + 1)) K}
+lemma divLast_isHomogeneous {n d : ℕ} {P : MvPolynomial (Fin (n + 1)) K}
     (hP : P.IsHomogeneous (d + 1)) : (divLast P).IsHomogeneous d := by
   unfold divLast
   refine MvPolynomial.IsHomogeneous.sum P.support _ d fun s hs => ?_
@@ -559,7 +563,7 @@ private lemma divLast_isHomogeneous {n d : ℕ} {P : MvPolynomial (Fin (n + 1)) 
     omega
   · exact MvPolynomial.isHomogeneous_zero _ _ d
 
-private lemma eq_lift_evalLast0_add_X_mul_divLast {n : ℕ} (P : MvPolynomial (Fin (n + 1)) K) :
+lemma eq_lift_evalLast0_add_X_mul_divLast {n : ℕ} (P : MvPolynomial (Fin (n + 1)) K) :
     P = liftLast (evalLast0 P) + MvPolynomial.X (Fin.last n) * divLast P := by
   have hP : P = ∑ s ∈ P.support, MvPolynomial.monomial s (P.coeff s) := P.as_sum
   have hlift : liftLast (evalLast0 P) =
@@ -598,7 +602,7 @@ private lemma eq_lift_evalLast0_add_X_mul_divLast {n : ℕ} (P : MvPolynomial (F
     rw [dite_eq_right hkne, map_pow]
     simp [liftLast, Fin.castSucc_castPred k hkne]
 
-private lemma X_mul_eq_zero_iff {n : ℕ} (k : Fin n) (P : MvPolynomial (Fin n) K) :
+lemma X_mul_eq_zero_iff {n : ℕ} (k : Fin n) (P : MvPolynomial (Fin n) K) :
     MvPolynomial.X k * P = 0 → P = 0 := by
   intro h
   ext s
@@ -828,10 +832,10 @@ variable {R : Type*} [CommRing R] {m n : ℕ}
 def iotaIotaOp (f : SqZeroAlg R m) (i j : Fin n) : ExtMod R m n →ₗ[R] ExtMod R m n :=
   LinearMap.id + ExtMod.mulALin f ∘ₗ ExtMod.iota i ∘ₗ ExtMod.iota j
 
-private lemma iotaIotaOp_apply (f : SqZeroAlg R m) (i j : Fin n) (x : ExtMod R m n) :
+lemma iotaIotaOp_apply (f : SqZeroAlg R m) (i j : Fin n) (x : ExtMod R m n) :
     iotaIotaOp f i j x = x + ExtMod.mulA f (ExtMod.iota i (ExtMod.iota j x)) := rfl
 
-private lemma iota_iota_comm_iota (i j k : Fin n) (x : ExtMod R m n) :
+lemma iota_iota_comm_iota (i j k : Fin n) (x : ExtMod R m n) :
     ExtMod.iota i (ExtMod.iota j (ExtMod.iota k x)) =
       ExtMod.iota k (ExtMod.iota i (ExtMod.iota j x)) := by
   have h1 : ExtMod.iota j (ExtMod.iota k x) = -ExtMod.iota k (ExtMod.iota j x) :=
@@ -841,11 +845,11 @@ private lemma iota_iota_comm_iota (i j k : Fin n) (x : ExtMod R m n) :
     eq_neg_of_add_eq_zero_left (ExtMod.iota_anticomm i k (ExtMod.iota j x))
   rw [h1, map_neg, h2, neg_neg]
 
-private lemma iota_iota_sq (i j : Fin n) (x : ExtMod R m n) :
+lemma iota_iota_sq (i j : Fin n) (x : ExtMod R m n) :
     ExtMod.iota i (ExtMod.iota j (ExtMod.iota i (ExtMod.iota j x))) = 0 := by
   rw [iota_iota_comm_iota i j i, ExtMod.iota_self]
 
-private lemma iotaIotaOp_comp_neg (f : SqZeroAlg R m) (i j : Fin n) (x : ExtMod R m n) :
+lemma iotaIotaOp_comp_neg (f : SqZeroAlg R m) (i j : Fin n) (x : ExtMod R m n) :
     iotaIotaOp f i j (iotaIotaOp (-f) i j x) = x := by
   have hneg : ∀ y : ExtMod R m n, ExtMod.mulA (-f) y = -ExtMod.mulA f y := fun y => by
     have := ExtMod.mulA_add_left f (-f) y
@@ -860,7 +864,7 @@ def iotaIotaEquiv (f : SqZeroAlg R m) (i j : Fin n) : ExtMod R m n ≃ₗ[R] Ext
     (LinearMap.ext fun x => iotaIotaOp_comp_neg f i j x)
     (LinearMap.ext fun x => by simpa using iotaIotaOp_comp_neg (-f) i j x)
 
-private lemma iotaIotaOp_isWeight {p : ℕ} (hp2 : 2 ≤ p) {h : ℤ} {f : SqZeroAlg R m}
+lemma iotaIotaOp_isWeight {p : ℕ} (hp2 : 2 ≤ p) {h : ℤ} {f : SqZeroAlg R m}
     (hf : f.IsHomog (p - 2)) (i j : Fin n) {x : ExtMod R m n} (hx : ExtMod.IsWeight p h x) :
     ExtMod.IsWeight p h (iotaIotaOp f i j x) := by
   rw [iotaIotaOp_apply]
@@ -870,7 +874,7 @@ private lemma iotaIotaOp_isWeight {p : ℕ} (hp2 : 2 ≤ p) {h : ℤ} {f : SqZer
     rw [Nat.cast_sub hp2]; push_cast; ring
   rwa [heq] at h1
 
-private lemma iotaIotaOp_conj_genDiff (f : SqZeroAlg R m) (i j : Fin n)
+lemma iotaIotaOp_conj_genDiff (f : SqZeroAlg R m) (i j : Fin n)
     (a b : Fin n → SqZeroAlg R m) (x : ExtMod R m n) :
     iotaIotaOp f i j (genDiff a b (iotaIotaOp (-f) i j x)) =
       genDiff a (fun k => b k + f * ((if k = i then a j else 0) - (if k = j then a i else 0))) x := by
@@ -967,7 +971,7 @@ private lemma iotaIotaOp_conj_genDiff (f : SqZeroAlg R m) (i j : Fin n)
   rw [hL, hR]
 
 /-- Compose `iotaIotaEquiv` over a list of index pairs, accumulating additive shifts on `b`. -/
-private lemma exists_iotaIota_list_conj {p : ℕ} (hp2 : 2 ≤ p)
+lemma exists_iotaIota_list_conj {p : ℕ} (hp2 : 2 ≤ p)
     (a b : Fin n → SqZeroAlg R m) (f : Fin n → Fin n → SqZeroAlg R m)
     (hf : ∀ i j, (f i j).IsHomog (p - 2)) :
     ∀ (L : List (Fin n × Fin n)),
@@ -1006,14 +1010,14 @@ end IotaIotaConj
 section Kunneth
 
 /-- Parity sign `(-1)^b` for `b : Bool`. -/
-private def bSign {K : Type*} [Ring K] (b : Bool) : K :=
+def bSign {K : Type*} [Ring K] (b : Bool) : K :=
   if b then -1 else 1
 
-private lemma bSign_mul_self {K : Type*} [Ring K] (b : Bool) : (bSign b : K) * bSign b = 1 := by
+lemma bSign_mul_self {K : Type*} [Ring K] (b : Bool) : (bSign b : K) * bSign b = 1 := by
   cases b <;> simp [bSign]
 
 /-- A finite-dimensional graded cochain complex on `ι → K` with weight shift `+p` and parity flip. -/
-private structure GradedComp (K : Type*) [Field K] (p : ℕ) (ι : Type*) [Fintype ι] [DecidableEq ι] where
+structure GradedComp (K : Type*) [Field K] (p : ℕ) (ι : Type*) [Fintype ι] [DecidableEq ι] where
   wt : ι → ℤ
   par : ι → Bool
   d : (ι → K) →ₗ[K] (ι → K)
@@ -1046,14 +1050,14 @@ def projHB (C : GradedComp K p ι) (h : ℤ) (b : Bool) : (ι → K) →ₗ[K] (
   map_add' x y := by ext i; simp only [Pi.add_apply]; split_ifs <;> ring
   map_smul' r x := by ext i; simp only [Pi.smul_apply, smul_eq_mul, RingHom.id_apply]; split_ifs <;> ring
 
-private lemma projHB_mem (C : GradedComp K p ι) (h : ℤ) (b : Bool) (x : ι → K) :
+lemma projHB_mem (C : GradedComp K p ι) (h : ℤ) (b : Bool) (x : ι → K) :
     C.projHB h b x ∈ C.VSub h b := by
   intro i hi
   change (if C.wt i = h ∧ C.par i = b then x i else 0) = 0
   have hnot : ¬(C.wt i = h ∧ C.par i = b) := by rcases hi with h1 | h2 <;> tauto
   rw [ite_eq_right hnot]
 
-private lemma projHB_eq_self (C : GradedComp K p ι) {h : ℤ} {b : Bool} {x : ι → K}
+lemma projHB_eq_self (C : GradedComp K p ι) {h : ℤ} {b : Bool} {x : ι → K}
     (hx : x ∈ C.VSub h b) : C.projHB h b x = x := by
   ext i
   change (if C.wt i = h ∧ C.par i = b then x i else 0) = x i
@@ -1066,7 +1070,7 @@ private lemma projHB_eq_self (C : GradedComp K p ι) {h : ℤ} {b : Bool} {x : �
       · exact Or.inl h1
     exact (hx i hor).symm
 
-private lemma projHB_eq_zero_of_ne (C : GradedComp K p ι) {h h' : ℤ} {b b' : Bool}
+lemma projHB_eq_zero_of_ne (C : GradedComp K p ι) {h h' : ℤ} {b b' : Bool}
     (hne : (h, b) ≠ (h', b')) {x : ι → K} (hx : x ∈ C.VSub h b) :
     C.projHB h' b' x = 0 := by
   ext i
@@ -1403,33 +1407,33 @@ end GradedComp
 
 section TensorComp
 
-private def mapLeft {K : Type*} [Field K] {ι₁ ι₂ : Type*}
+def mapLeft {K : Type*} [Field K] {ι₁ ι₂ : Type*}
     (f : (ι₁ → K) →ₗ[K] (ι₁ → K)) : (ι₁ × ι₂ → K) →ₗ[K] (ι₁ × ι₂ → K) where
   toFun x q := f (fun i => x (i, q.2)) q.1
   map_add' x y := by ext ⟨i, j⟩; exact congrFun (map_add f _ _) i
   map_smul' r x := by ext ⟨i, j⟩; exact congrFun (map_smul f r _) i
 
-private def mapRight {K : Type*} [Field K] {ι₁ ι₂ : Type*}
+def mapRight {K : Type*} [Field K] {ι₁ ι₂ : Type*}
     (g : (ι₂ → K) →ₗ[K] (ι₂ → K)) : (ι₁ × ι₂ → K) →ₗ[K] (ι₁ × ι₂ → K) where
   toFun x q := g (fun j => x (q.1, j)) q.2
   map_add' x y := by ext ⟨i, j⟩; exact congrFun (map_add g _ _) j
   map_smul' r x := by ext ⟨i, j⟩; exact congrFun (map_smul g r _) j
 
-private def signLeft {K : Type*} [Field K] {ι₁ ι₂ : Type*}
+def signLeft {K : Type*} [Field K] {ι₁ ι₂ : Type*}
     (par₁ : ι₁ → Bool) : (ι₁ × ι₂ → K) →ₗ[K] (ι₁ × ι₂ → K) where
   toFun x q := (bSign (par₁ q.1) : K) * x q
   map_add' x y := by ext ⟨i, j⟩; simp [mul_add]
   map_smul' r x := by ext ⟨i, j⟩; simp [mul_left_comm]
 
-private lemma mapLeft_comp {K : Type*} [Field K] {ι₁ ι₂ : Type*}
+lemma mapLeft_comp {K : Type*} [Field K] {ι₁ ι₂ : Type*}
     (f₁ f₂ : (ι₁ → K) →ₗ[K] (ι₁ → K)) (x : ι₁ × ι₂ → K) :
     mapLeft f₁ (mapLeft f₂ x) = mapLeft (f₁ ∘ₗ f₂) x := rfl
 
-private lemma mapRight_comp {K : Type*} [Field K] {ι₁ ι₂ : Type*}
+lemma mapRight_comp {K : Type*} [Field K] {ι₁ ι₂ : Type*}
     (g₁ g₂ : (ι₂ → K) →ₗ[K] (ι₂ → K)) (x : ι₁ × ι₂ → K) :
     mapRight g₁ (mapRight g₂ x) = mapRight (g₁ ∘ₗ g₂) x := rfl
 
-private lemma mapLeft_mapRight_comm {K : Type*} [Field K] {ι₁ ι₂ : Type*}
+lemma mapLeft_mapRight_comm {K : Type*} [Field K] {ι₁ ι₂ : Type*}
     [Fintype ι₂] [DecidableEq ι₂]
     (f : (ι₁ → K) →ₗ[K] (ι₁ → K))
     (g : (ι₂ → K) →ₗ[K] (ι₂ → K)) (x : ι₁ × ι₂ → K) :
@@ -1457,14 +1461,14 @@ private lemma mapLeft_mapRight_comm {K : Type*} [Field K] {ι₁ ι₂ : Type*}
   rw [hfun, map_sum, Finset.sum_apply]
   refine Finset.sum_congr rfl fun j' _ => by simp [mul_comm]
 
-private lemma signLeft_sq {K : Type*} [Field K] {ι₁ ι₂ : Type*}
+lemma signLeft_sq {K : Type*} [Field K] {ι₁ ι₂ : Type*}
     (par₁ : ι₁ → Bool) (x : ι₁ × ι₂ → K) :
     signLeft par₁ (signLeft par₁ x) = x := by
   ext ⟨i, j⟩
   change (bSign (par₁ i) : K) * ((bSign (par₁ i) : K) * x (i, j)) = x (i, j)
   rw [← mul_assoc, bSign_mul_self, one_mul]
 
-private lemma signLeft_mapRight_comm {K : Type*} [Field K] {ι₁ ι₂ : Type*}
+lemma signLeft_mapRight_comm {K : Type*} [Field K] {ι₁ ι₂ : Type*}
     (par₁ : ι₁ → Bool) (g : (ι₂ → K) →ₗ[K] (ι₂ → K))
     (x : ι₁ × ι₂ → K) :
     signLeft par₁ (mapRight g x) = mapRight g (signLeft par₁ x) := by
@@ -1474,7 +1478,7 @@ private lemma signLeft_mapRight_comm {K : Type*} [Field K] {ι₁ ι₂ : Type*}
   have h1 : (fun j' => (bSign (par₁ i) : K) * x (i, j')) = (bSign (par₁ i) : K) • (fun j' => x (i, j')) := rfl
   rw [h1, map_smul]; rfl
 
-private lemma signLeft_mapLeft_anticomm {K : Type*} [Field K] {p : ℕ}
+lemma signLeft_mapLeft_anticomm {K : Type*} [Field K] {p : ℕ}
     {ι₁ ι₂ : Type*} [Fintype ι₁] [DecidableEq ι₁]
     (C₁ : GradedComp K p ι₁) (f : (ι₁ → K) →ₗ[K] (ι₁ → K))
     (hf : ∀ b (y : ι₁ → K), (∀ i, C₁.par i ≠ b → y i = 0) → (∀ i, C₁.par i ≠ !b → f y i = 0))
@@ -1502,7 +1506,7 @@ private lemma signLeft_mapLeft_anticomm {K : Type*} [Field K] {p : ℕ}
       have h0 : f yt i = 0 := hfyt i (by simp [hi])
       simp [bSign, h0]
 
-private lemma signLeft_mapLeft_comm {K : Type*} [Field K] {p : ℕ}
+lemma signLeft_mapLeft_comm {K : Type*} [Field K] {p : ℕ}
     {ι₁ ι₂ : Type*} [Fintype ι₁] [DecidableEq ι₁]
     (C₁ : GradedComp K p ι₁) (f : (ι₁ → K) →ₗ[K] (ι₁ → K))
     (hf : ∀ b (y : ι₁ → K), (∀ i, C₁.par i ≠ b → y i = 0) → (∀ i, C₁.par i ≠ b → f y i = 0))
@@ -1530,7 +1534,7 @@ private lemma signLeft_mapLeft_comm {K : Type*} [Field K] {p : ℕ}
       have h0 : f yf i = 0 := hfyf i (by simp [hi])
       simp [bSign, h0]
 
-private lemma graded_map_par_flip {K : Type*} [Field K] {p : ℕ}
+lemma graded_map_par_flip {K : Type*} [Field K] {p : ℕ}
     {ι₁ : Type*} [Fintype ι₁] [DecidableEq ι₁]
     (C₁ : GradedComp K p ι₁) (f : (ι₁ → K) →ₗ[K] (ι₁ → K))
     (hf : ∀ h b y, y ∈ C₁.VSub h b → f y ∈ C₁.VSub (h + (p : ℤ)) (!b) ∨ f y ∈ C₁.VSub (h - (p : ℤ)) (!b))
@@ -1555,7 +1559,7 @@ private lemma graded_map_par_flip {K : Type*} [Field K] {p : ℕ}
   · exact h1 i (Or.inr hi)
   · exact h2 i (Or.inr hi)
 
-private lemma graded_map_par_pres {K : Type*} [Field K] {p : ℕ}
+lemma graded_map_par_pres {K : Type*} [Field K] {p : ℕ}
     {ι₁ : Type*} [Fintype ι₁] [DecidableEq ι₁]
     (C₁ : GradedComp K p ι₁) (f : (ι₁ → K) →ₗ[K] (ι₁ → K))
     (hf : ∀ h b y, y ∈ C₁.VSub h b → f y ∈ C₁.VSub h b)
@@ -1579,7 +1583,7 @@ private lemma graded_map_par_pres {K : Type*} [Field K] {p : ℕ}
   exact hf h b (C₁.projHB h b y) (C₁.projHB_mem h b y) i (Or.inr hi)
 
 /-- Tensor product of two `GradedComp`s with Koszul sign `d_⊗ = d₁ ⊗ 1 + (-1)^{par₁} (1 ⊗ d₂)`. -/
-private def tensorComp {K : Type*} [Field K] {p : ℕ}
+def tensorComp {K : Type*} [Field K] {p : ℕ}
     {ι₁ ι₂ : Type*} [Fintype ι₁] [DecidableEq ι₁] [Fintype ι₂] [DecidableEq ι₂]
     (C₁ : GradedComp K p ι₁) (C₂ : GradedComp K p ι₂) :
     GradedComp K p (ι₁ × ι₂) where
@@ -1633,7 +1637,7 @@ private def tensorComp {K : Type*} [Field K] {p : ℕ}
     rw [h1, h2, mul_zero, add_zero]
 
 /-- Künneth cohomology vanishing bound for `tensorComp C₁ C₂`. -/
-private lemma tensorComp_vanishes {K : Type*} [Field K] {p : ℕ}
+lemma tensorComp_vanishes {K : Type*} [Field K] {p : ℕ}
     {ι₁ ι₂ : Type*} [Fintype ι₁] [DecidableEq ι₁] [Fintype ι₂] [DecidableEq ι₂]
     (C₁ : GradedComp K p ι₁) (C₂ : GradedComp K p ι₂)
     (b₁ b₂ : ℤ)
@@ -1812,16 +1816,16 @@ def filProj (p : ℕ) {m n : ℕ} (S : Finset (Fin m)) (i₀ : Fin n) (f : ℤ) 
   map_add' x y := by ext ⟨M, I⟩; simp only [Pi.add_apply]; split_ifs <;> ring
   map_smul' r x := by ext ⟨M, I⟩; simp only [Pi.smul_apply, smul_eq_mul, RingHom.id_apply]; split_ifs <;> ring
 
-private lemma filProj_apply (p : ℕ) {m n : ℕ} (S : Finset (Fin m)) (i₀ : Fin n) (f : ℤ)
+lemma filProj_apply (p : ℕ) {m n : ℕ} (S : Finset (Fin m)) (i₀ : Fin n) (f : ℤ)
     (x : ExtMod L' m n) (M : Finset (Fin m)) (I : Finset (Fin n)) :
     filProj (L' := L') p S i₀ f x (M, I) = if filDeg p S i₀ M I = f then x (M, I) else 0 := rfl
 
-private lemma filProj_isWeight {p m n : ℕ} (S : Finset (Fin m)) (i₀ : Fin n) (f h : ℤ)
+lemma filProj_isWeight {p m n : ℕ} (S : Finset (Fin m)) (i₀ : Fin n) (f h : ℤ)
     {x : ExtMod L' m n} (hx : ExtMod.IsWeight p h x) :
     ExtMod.IsWeight p h (filProj (L' := L') p S i₀ f x) := fun M I hne => by
   simp [filProj_apply, hx M I hne]
 
-private lemma filDeg_nonneg {p m n : ℕ} (hp2 : 2 < p) (S : Finset (Fin m)) (i₀ : Fin n)
+lemma filDeg_nonneg {p m n : ℕ} (hp2 : 2 < p) (S : Finset (Fin m)) (i₀ : Fin n)
     (M : Finset (Fin m)) (I : Finset (Fin n)) :
     0 ≤ filDeg p S i₀ M I := by
   unfold filDeg
@@ -1829,7 +1833,7 @@ private lemma filDeg_nonneg {p m n : ℕ} (hp2 : 2 < p) (S : Finset (Fin m)) (i�
     mul_nonneg (by omega) (Nat.cast_nonneg _)
   split_ifs <;> omega
 
-private lemma filDeg_le {p m n : ℕ} (hp2 : 2 < p) (S : Finset (Fin m)) (i₀ : Fin n)
+lemma filDeg_le {p m n : ℕ} (hp2 : 2 < p) (S : Finset (Fin m)) (i₀ : Fin n)
     (M : Finset (Fin m)) (I : Finset (Fin n)) :
     filDeg p S i₀ M I ≤ 2 * (m : ℤ) + (p : ℤ) * (n : ℤ) := by
   unfold filDeg
@@ -1850,7 +1854,7 @@ private lemma filDeg_le {p m n : ℕ} (hp2 : 2 < p) (S : Finset (Fin m)) (i₀ :
     omega
 
 /-- Any `ExtMod L' m n` with `koszulDiff p u τ` forms a `GradedComp`. -/
-private def extModGradedComp {p m n : ℕ} [CharP L' p] (hp : p.Prime)
+def extModGradedComp {p m n : ℕ} [CharP L' p] (hp : p.Prime)
     (u : Fin n → Fin m → L') (τ : Fin n → L') :
     GradedComp L' p (Finset (Fin m) × Finset (Fin n)) where
   wt q := ExtMod.elemWeight p q.1 q.2
@@ -1920,14 +1924,14 @@ private def extModGradedComp {p m n : ℕ} [CharP L' p] (hp : p.Prime)
     rw [hterm1, hterm2, mul_zero, add_zero]
 
 /-- Exterior factor on `Fin d` with zero differential. -/
-private def zeroDiffGradedComp (p d : ℕ) : GradedComp L' p (Finset (Fin d)) where
+def zeroDiffGradedComp (p d : ℕ) : GradedComp L' p (Finset (Fin d)) where
   wt I := ((p : ℤ) - 2) * (I.card : ℤ)
   par I := decide (I.card % 2 = 1)
   d := 0
   d_sq _ := rfl
   d_shift _ _ _ _ _ _ := rfl
 
-private lemma zeroDiffGradedComp_vanishes {p d : ℕ} (hp2 : 2 < p) :
+lemma zeroDiffGradedComp_vanishes {p d : ℕ} (hp2 : 2 < p) :
     ∀ h < (0 : ℤ), (zeroDiffGradedComp (L' := L') p d).Vanishes h := by
   intro h hh x hx _
   refine ⟨0, fun _ _ => rfl, ?_⟩
@@ -1939,7 +1943,7 @@ private lemma zeroDiffGradedComp_vanishes {p d : ℕ} (hp2 : 2 < p) :
   omega
 
 /-- Evaluation `MvPolynomial (Fin n) L' →ₐ[L'] SqZeroAlg L' m` at `linForm (v k)` preserves homogeneity. -/
-private lemma aeval_linForm_isHomog {m n d : ℕ} (v : Fin n → Fin m → L')
+lemma aeval_linForm_isHomog {m n d : ℕ} (v : Fin n → Fin m → L')
     {P : MvPolynomial (Fin n) L'} (hP : P.IsHomogeneous d) :
     (MvPolynomial.aeval (fun k => SqZeroAlg.linForm (v k)) P).IsHomog d := by
   rw [P.as_sum, map_sum]
@@ -1970,7 +1974,7 @@ private lemma aeval_linForm_isHomog {m n d : ℕ} (v : Fin n → Fin m → L')
 
 /-- In a finite-dimensional vector space of dimension `r`, any nonzero vector `v0` extends to
     a linearly independent `r`-tuple `w : Fin r → V` with `w 0 = v0`. -/
-private lemma exists_basis_with_first {V : Type*} [AddCommGroup V] [Module L' V]
+lemma exists_basis_with_first {V : Type*} [AddCommGroup V] [Module L' V]
     [Module.Finite L' V] {r : ℕ} (hr : Module.finrank L' V = r)
     (v0 : V) (hv0 : v0 ≠ 0) :
     ∃ (hr_pos : 1 ≤ r) (w : Fin r → V),
@@ -2041,7 +2045,7 @@ private lemma exists_basis_with_first {V : Type*} [AddCommGroup V] [Module L' V]
 
 /-- Step 1 of Lemma 6: build an adapted basis `v : Fin n → Fin m → L'` of `rowSpace u`
     together with change-of-basis matrices `P, Q`. -/
-private lemma exists_adapted_basis {m n m' r : ℕ}
+lemma exists_adapted_basis {m n m' r : ℕ}
     (u : Fin n → Fin m → L')
     (hli : LinearIndependent L' u)
     (β : Fin n → L')
@@ -2266,7 +2270,7 @@ private lemma exists_adapted_basis {m n m' r : ℕ}
 
 /-- Steps 2–4 of Lemma 6: weight-preserving conjugation from `koszulDiff p u (β^p)`
     to the standard differential `D_std`. -/
-private lemma conj_to_standard_diff {p m n : ℕ} [CharP L' p]
+lemma conj_to_standard_diff {p m n : ℕ} [CharP L' p]
     (hp : p.Prime) (hp2 : 2 < p)
     (u v : Fin n → Fin m → L') (β : Fin n → L') (i₀ : Fin n)
     (P Q : Matrix (Fin n) (Fin n) L')
@@ -2443,18 +2447,18 @@ private lemma conj_to_standard_diff {p m n : ℕ} [CharP L' p]
   have := hconj_symm (Ψ x)
   rwa [Ψ.symm_apply_apply] at this
 
-private def fiberSplitM {m m' : ℕ} {S : Finset (Fin m)}
+def fiberSplitM {m m' : ℕ} {S : Finset (Fin m)}
     (eS : Fin S.card ≃ {a : Fin m // a ∈ S}) (eI : Fin m' ≃ {a : Fin m // a ∉ S})
     (M : Finset (Fin m)) : Finset (Fin S.card) × Finset (Fin m') :=
   (Finset.univ.filter (fun j : Fin S.card => (eS j).1 ∈ M),
    Finset.univ.filter (fun j : Fin m' => (eI j).1 ∈ M))
 
-private def fiberJoinM {m m' : ℕ} {S : Finset (Fin m)}
+def fiberJoinM {m m' : ℕ} {S : Finset (Fin m)}
     (eS : Fin S.card ≃ {a : Fin m // a ∈ S}) (eI : Fin m' ≃ {a : Fin m // a ∉ S})
     (pM : Finset (Fin S.card) × Finset (Fin m')) : Finset (Fin m) :=
   pM.1.image (fun j => (eS j).1) ∪ pM.2.image (fun j => (eI j).1)
 
-private lemma fiberSplitM_joinM {m m' : ℕ} {S : Finset (Fin m)}
+lemma fiberSplitM_joinM {m m' : ℕ} {S : Finset (Fin m)}
     (eS : Fin S.card ≃ {a : Fin m // a ∈ S}) (eI : Fin m' ≃ {a : Fin m // a ∉ S})
     (pM : Finset (Fin S.card) × Finset (Fin m')) :
     fiberSplitM eS eI (fiberJoinM eS eI pM) = pM := by
@@ -2479,7 +2483,7 @@ private lemma fiberSplitM_joinM {m m' : ℕ} {S : Finset (Fin m)}
         rwa [← this]
     · intro hj; exact Or.inr ⟨j, hj, rfl⟩
 
-private lemma fiberJoinM_splitM {m m' : ℕ} {S : Finset (Fin m)}
+lemma fiberJoinM_splitM {m m' : ℕ} {S : Finset (Fin m)}
     (eS : Fin S.card ≃ {a : Fin m // a ∈ S}) (eI : Fin m' ≃ {a : Fin m // a ∉ S})
     (M : Finset (Fin m)) :
     fiberJoinM eS eI (fiberSplitM eS eI M) = M := by
@@ -2493,7 +2497,7 @@ private lemma fiberJoinM_splitM {m m' : ℕ} {S : Finset (Fin m)}
     · left; refine ⟨eS.symm ⟨a, hS_a⟩, ?_, by simp⟩; simp [ha]
     · right; refine ⟨eI.symm ⟨a, hS_a⟩, ?_, by simp⟩; simp [ha]
 
-private lemma fiberJoinM_card {m m' : ℕ} {S : Finset (Fin m)}
+lemma fiberJoinM_card {m m' : ℕ} {S : Finset (Fin m)}
     (eS : Fin S.card ≃ {a : Fin m // a ∈ S}) (eI : Fin m' ≃ {a : Fin m // a ∉ S})
     (M1 : Finset (Fin S.card)) (M2 : Finset (Fin m')) :
     (fiberJoinM eS eI (M1, M2)).card = M1.card + M2.card := by
@@ -2507,7 +2511,7 @@ private lemma fiberJoinM_card {m m' : ℕ} {S : Finset (Fin m)}
       Finset.card_image_of_injective _ (fun a b h => eS.injective (Subtype.ext h)),
       Finset.card_image_of_injective _ (fun a b h => eI.injective (Subtype.ext h))]
 
-private lemma fiberJoinM_sdiff_S {m m' : ℕ} {S : Finset (Fin m)}
+lemma fiberJoinM_sdiff_S {m m' : ℕ} {S : Finset (Fin m)}
     (eS : Fin S.card ≃ {a : Fin m // a ∈ S}) (eI : Fin m' ≃ {a : Fin m // a ∉ S})
     (M1 : Finset (Fin S.card)) (M2 : Finset (Fin m')) (J1 : Finset (Fin S.card)) :
     fiberJoinM eS eI (M1, M2) \ J1.image (fun j => (eS j).1) = fiberJoinM eS eI (M1 \ J1, M2) := by
@@ -2524,7 +2528,7 @@ private lemma fiberJoinM_sdiff_S {m m' : ℕ} {S : Finset (Fin m)}
     · refine ⟨Or.inr ⟨j, hj, rfl⟩, fun ⟨j', _, heq⟩ => ?_⟩
       exact (eI j).2 (heq ▸ (eS j').2)
 
-private lemma fiberJoinM_sdiff_I {m m' : ℕ} {S : Finset (Fin m)}
+lemma fiberJoinM_sdiff_I {m m' : ℕ} {S : Finset (Fin m)}
     (eS : Fin S.card ≃ {a : Fin m // a ∈ S}) (eI : Fin m' ≃ {a : Fin m // a ∉ S})
     (M1 : Finset (Fin S.card)) (M2 : Finset (Fin m')) (J2 : Finset (Fin m')) :
     fiberJoinM eS eI (M1, M2) \ J2.image (fun j => (eI j).1) = fiberJoinM eS eI (M1, M2 \ J2) := by
@@ -2541,19 +2545,19 @@ private lemma fiberJoinM_sdiff_I {m m' : ℕ} {S : Finset (Fin m)}
       have : j' = j := eI.injective (Subtype.ext heq)
       exact hj.2 (this ▸ hj')
 
-private def fiberSplitI {n r : ℕ} (hr_pos : 1 ≤ r) (hr_le : r ≤ n)
+def fiberSplitI {n r : ℕ} (hr_pos : 1 ≤ r) (hr_le : r ≤ n)
     (I : Finset (Fin n)) : Finset (Fin 1) × Finset (Fin (r - 1)) × Finset (Fin (n - r)) :=
   (Finset.univ.filter (fun _ : Fin 1 => (⟨0, by omega⟩ : Fin n) ∈ I),
    Finset.univ.filter (fun j : Fin (r - 1) => (⟨1 + (j : ℕ), by omega⟩ : Fin n) ∈ I),
    Finset.univ.filter (fun j : Fin (n - r) => (⟨r + (j : ℕ), by omega⟩ : Fin n) ∈ I))
 
-private def fiberJoinI {n r : ℕ} (hr_pos : 1 ≤ r) (hr_le : r ≤ n)
+def fiberJoinI {n r : ℕ} (hr_pos : 1 ≤ r) (hr_le : r ≤ n)
     (pI : Finset (Fin 1) × Finset (Fin (r - 1)) × Finset (Fin (n - r))) : Finset (Fin n) :=
   (if (0 : Fin 1) ∈ pI.1 then {(⟨0, by omega⟩ : Fin n)} else ∅) ∪
   pI.2.1.image (fun j : Fin (r - 1) => (⟨1 + (j : ℕ), by omega⟩ : Fin n)) ∪
   pI.2.2.image (fun j : Fin (n - r) => (⟨r + (j : ℕ), by omega⟩ : Fin n))
 
-private lemma fiberSplitI_joinI {n r : ℕ} (hr_pos : 1 ≤ r) (hr_le : r ≤ n)
+lemma fiberSplitI_joinI {n r : ℕ} (hr_pos : 1 ≤ r) (hr_le : r ≤ n)
     (pI : Finset (Fin 1) × Finset (Fin (r - 1)) × Finset (Fin (n - r))) :
     fiberSplitI hr_pos hr_le (fiberJoinI hr_pos hr_le pI) = pI := by
   rcases pI with ⟨I1, I2, I3⟩
@@ -2596,7 +2600,7 @@ private lemma fiberSplitI_joinI {n r : ℕ} (hr_pos : 1 ≤ r) (hr_le : r ≤ n)
         rwa [← this]
     · intro hj; right; exact ⟨j, hj, rfl⟩
 
-private lemma fiberJoinI_splitI {n r : ℕ} (hr_pos : 1 ≤ r) (hr_le : r ≤ n)
+lemma fiberJoinI_splitI {n r : ℕ} (hr_pos : 1 ≤ r) (hr_le : r ≤ n)
     (I : Finset (Fin n)) :
     fiberJoinI hr_pos hr_le (fiberSplitI hr_pos hr_le I) = I := by
   ext k
@@ -2624,7 +2628,7 @@ private lemma fiberJoinI_splitI {n r : ℕ} (hr_pos : 1 ≤ r) (hr_le : r ≤ n)
         have : (⟨r + ((k : ℕ) - r), by omega⟩ : Fin n) = k := Fin.ext (by dsimp; omega)
         rwa [this]
 
-private lemma fiberJoinI_card {n r : ℕ} (hr_pos : 1 ≤ r) (hr_le : r ≤ n)
+lemma fiberJoinI_card {n r : ℕ} (hr_pos : 1 ≤ r) (hr_le : r ≤ n)
     (I1 : Finset (Fin 1)) (I2 : Finset (Fin (r - 1))) (I3 : Finset (Fin (n - r))) :
     (fiberJoinI hr_pos hr_le (I1, I2, I3)).card = I1.card + I2.card + I3.card := by
   have h1 : (if (0 : Fin 1) ∈ I1 then ({(⟨0, by omega⟩ : Fin n)} : Finset (Fin n)) else ∅).card = I1.card := by
@@ -2659,7 +2663,7 @@ private lemma fiberJoinI_card {n r : ℕ} (hr_pos : 1 ≤ r) (hr_le : r ≤ n)
       Finset.card_image_of_injective _ (fun a b h => Fin.ext (by have := congrArg Fin.val h; dsimp at this; omega)),
       Finset.card_image_of_injective _ (fun a b h => Fin.ext (by have := congrArg Fin.val h; dsimp at this; omega))]
 
-private lemma fiberJoinI_insert_zero {n r : ℕ} (hr_pos : 1 ≤ r) (hr_le : r ≤ n)
+lemma fiberJoinI_insert_zero {n r : ℕ} (hr_pos : 1 ≤ r) (hr_le : r ≤ n)
     (I1 : Finset (Fin 1)) (I2 : Finset (Fin (r - 1))) (I3 : Finset (Fin (n - r))) :
     insert (⟨0, by omega⟩ : Fin n) (fiberJoinI hr_pos hr_le (I1, I2, I3)) =
       fiberJoinI hr_pos hr_le (insert 0 I1, I2, I3) := by
@@ -2693,7 +2697,7 @@ private lemma fiberJoinI_insert_zero {n r : ℕ} (hr_pos : 1 ≤ r) (hr_le : r �
 
 /-- Step 5 of Lemma 6: leading differential `D_0` has vanishing cohomology below `|S| + b'`
     via identification with the 3-fold tensor product and Künneth homotopy. -/
-private lemma leading_diff_cohomVanishes {p m n m' r : ℕ} [CharP L' p]
+lemma leading_diff_cohomVanishes {p m n m' r : ℕ} [CharP L' p]
     (hp : p.Prime) (hp2 : 2 < p)
     (hr_pos : 1 ≤ r) (hr_le : r ≤ n)
     (S : Finset (Fin m))
@@ -3106,7 +3110,7 @@ private lemma leading_diff_cohomVanishes {p m n m' r : ℕ} [CharP L' p]
     rw [hTeq_conj, T_eq.apply_symm_apply, hy_eq]
 
 /-- Step 6 of Lemma 6: filtration climbing from `D_0` to `D_std = D_0 + D_+`. -/
-private lemma filtration_climbing_vanishes {p m n : ℕ}
+lemma filtration_climbing_vanishes {p m n : ℕ}
     (hp2 : 2 < p)
     (S : Finset (Fin m)) (i₀ : Fin n)
     (v : Fin n → Fin m → L')

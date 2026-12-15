@@ -1,12 +1,16 @@
+module
+
 /-
 Copyright 2026 Ziyang Zhou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import Mathlib.Data.ZMod.Basic
-import Mathlib.LinearAlgebra.Basis.Defs
-import Mathlib.LinearAlgebra.LinearIndependent.Defs
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Statement
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.LinearAlgebra.Basis.Defs
+public import Mathlib.LinearAlgebra.LinearIndependent.Defs
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Statement
+
+@[expose] public section
 
 /-!
 # Challenge Statements — Additive Bases over Prime Fields via a Weighted Koszul Complex

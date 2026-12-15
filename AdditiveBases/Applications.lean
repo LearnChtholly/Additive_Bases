@@ -1,3 +1,5 @@
+module
+
 /-
   AdditiveBases/Applications.lean
   Main public theorems of "Additive bases over prime fields via a weighted Koszul complex":
@@ -11,8 +13,10 @@
     * `corollary8_three_bases_p_ge_five`: `3` bases with lists of size `1 + ⌈2(p - 1)/3⌉` (`p ≥ 5`)
     * `corollary8_three_bases_nonzero`: `3` bases represent every vector with all-nonzero coefficients (`p ≥ 5`).
 -/
-import AdditiveBases.Theorem2
-import AdditiveBases.Nullstellensatz
+public import AdditiveBases.Theorem2
+public import AdditiveBases.Nullstellensatz
+
+@[expose] public section
 
 noncomputable section
 

@@ -1,3 +1,5 @@
+module
+
 /-
   AdditiveBases/OneDirection.lean
   Lemma 5 of "Additive bases over prime fields via a weighted Koszul complex":
@@ -5,7 +7,9 @@
   then on `A_s(K) ⊗ ⋀ K e_1` the differential `D_L = L ε_1 + L^{p-1} ι_1` has vanishing
   cohomology in all weights `h < s`.
 -/
-import AdditiveBases.Exterior
+public import AdditiveBases.Exterior
+
+@[expose] public section
 
 noncomputable section
 
@@ -170,7 +174,7 @@ structure StringDecomp (K : Type*) [Field K] (p s : ℕ) where
 
 attribute [instance] StringDecomp.fin StringDecomp.dec
 
-private lemma add_pow_of_sq_zero {R : Type*} [CommRing R] {z y : R} (hy : y * y = 0) :
+lemma add_pow_of_sq_zero {R : Type*} [CommRing R] {z y : R} (hy : y * y = 0) :
     ∀ k : ℕ, (z + y) ^ k = z ^ k + (k : R) * z ^ (k - 1) * y
   | 0 => by simp
   | 1 => by simp
@@ -186,7 +190,7 @@ private lemma add_pow_of_sq_zero {R : Type*} [CommRing R] {z y : R} (hy : y * y 
               rw [hy, mul_zero, add_zero, ← pow_succ, ← pow_succ]
               push_cast; ring
 
-private def sqZeroAlgEquivFun (K : Type*) [Field K] (s : ℕ) :
+def sqZeroAlgEquivFun (K : Type*) [Field K] (s : ℕ) :
     SqZeroAlg K s ≃ₗ[K] (Finset (Fin s) → K) where
   toFun := SqZeroAlg.coeff
   invFun := SqZeroAlg.mk
@@ -195,16 +199,16 @@ private def sqZeroAlgEquivFun (K : Type*) [Field K] (s : ℕ) :
   map_add' := fun _ _ => rfl
   map_smul' := fun _ _ => rfl
 
-private instance instFiniteDimensionalSqZeroAlg (K : Type*) [Field K] (s : ℕ) :
+instance instFiniteDimensionalSqZeroAlg (K : Type*) [Field K] (s : ℕ) :
     FiniteDimensional K (SqZeroAlg K s) :=
   (sqZeroAlgEquivFun K s).symm.finiteDimensional
 
-private lemma finrank_sqZeroAlg (K : Type*) [Field K] (s : ℕ) :
+lemma finrank_sqZeroAlg (K : Type*) [Field K] (s : ℕ) :
     Module.finrank K (SqZeroAlg K s) = 2 ^ s := by
   rw [(sqZeroAlgEquivFun K s).finrank_eq, Module.finrank_fintype_fun_eq_card,
       Fintype.card_finset, Fintype.card_fin]
 
-private lemma basis_of_span_of_card_eq {K : Type*} [Field K] {V : Type*} [AddCommGroup V]
+lemma basis_of_span_of_card_eq {K : Type*} [Field K] {V : Type*} [AddCommGroup V]
     [Module K V] [FiniteDimensional K V] {ι : Type*} [Fintype ι] [DecidableEq ι]
     (v : ι → V)
     (hspan : ∀ x : V, x ∈ Submodule.span K (Set.range v))
@@ -244,18 +248,18 @@ private lemma basis_of_span_of_card_eq {K : Type*} [Field K] {V : Type*} [AddCom
   exact ⟨Module.Basis.mk hli htop, fun i => Module.Basis.mk_apply hli htop i⟩
 
 /-- Drop the last coordinate `Fin.last s` from a subset of `Fin (s + 1)`. -/
-private def dropLast {s : ℕ} (T : Finset (Fin (s + 1))) : Finset (Fin s) :=
+def dropLast {s : ℕ} (T : Finset (Fin (s + 1))) : Finset (Fin s) :=
   Finset.univ.filter (fun k : Fin s => k.castSucc ∈ T)
 
-private lemma mem_dropLast {s : ℕ} (T : Finset (Fin (s + 1))) (k : Fin s) :
+lemma mem_dropLast {s : ℕ} (T : Finset (Fin (s + 1))) (k : Fin s) :
     k ∈ dropLast T ↔ k.castSucc ∈ T := by
   simp [dropLast]
 
-private lemma dropLast_map_castSucc {s : ℕ} (S : Finset (Fin s)) :
+lemma dropLast_map_castSucc {s : ℕ} (S : Finset (Fin s)) :
     dropLast (S.map Fin.castSuccEmb) = S := by
   ext k; simp [mem_dropLast]
 
-private lemma map_castSucc_dropLast_of_notMem {s : ℕ} {T : Finset (Fin (s + 1))}
+lemma map_castSucc_dropLast_of_notMem {s : ℕ} {T : Finset (Fin (s + 1))}
     (h : Fin.last s ∉ T) :
     (dropLast T).map Fin.castSuccEmb = T := by
   ext a
@@ -267,24 +271,24 @@ private lemma map_castSucc_dropLast_of_notMem {s : ℕ} {T : Finset (Fin (s + 1)
     refine ⟨a.castPred hne, ?_, Fin.castSucc_castPred a hne⟩
     simpa [Fin.castSucc_castPred a hne] using ha
 
-private lemma card_dropLast_of_notMem {s : ℕ} {T : Finset (Fin (s + 1))}
+lemma card_dropLast_of_notMem {s : ℕ} {T : Finset (Fin (s + 1))}
     (h : Fin.last s ∉ T) :
     (dropLast T).card = T.card := by
   rw [← Finset.card_map Fin.castSuccEmb, map_castSucc_dropLast_of_notMem h]
 
 /-- Canonical algebra embedding `SqZeroAlg K s → SqZeroAlg K (s + 1)` on `Fin.castSucc`. -/
-private def embAlg {K : Type*} [CommRing K] {s : ℕ} (a : SqZeroAlg K s) : SqZeroAlg K (s + 1) :=
+def embAlg {K : Type*} [CommRing K] {s : ℕ} (a : SqZeroAlg K s) : SqZeroAlg K (s + 1) :=
   ⟨fun T => if Fin.last s ∈ T then 0 else a.coeff (dropLast T)⟩
 
-private lemma embAlg_coeff {K : Type*} [CommRing K] {s : ℕ}
+lemma embAlg_coeff {K : Type*} [CommRing K] {s : ℕ}
     (a : SqZeroAlg K s) (T : Finset (Fin (s + 1))) :
     (embAlg a).coeff T = if Fin.last s ∈ T then 0 else a.coeff (dropLast T) := rfl
 
-private lemma embAlg_zero {K : Type*} [CommRing K] {s : ℕ} :
+lemma embAlg_zero {K : Type*} [CommRing K] {s : ℕ} :
     embAlg (0 : SqZeroAlg K s) = 0 := by
   ext T; simp [embAlg_coeff]
 
-private lemma embAlg_one {K : Type*} [CommRing K] {s : ℕ} :
+lemma embAlg_one {K : Type*} [CommRing K] {s : ℕ} :
     embAlg (1 : SqZeroAlg K s) = 1 := by
   ext T
   simp only [embAlg_coeff, SqZeroAlg.one_coeff]
@@ -301,15 +305,15 @@ private lemma embAlg_one {K : Type*} [CommRing K] {s : ℕ} :
     · subst hT; simp [dropLast]
     · simp [hT, mt hiff.mp hT]
 
-private lemma embAlg_add {K : Type*} [CommRing K] {s : ℕ} (a b : SqZeroAlg K s) :
+lemma embAlg_add {K : Type*} [CommRing K] {s : ℕ} (a b : SqZeroAlg K s) :
     embAlg (a + b) = embAlg a + embAlg b := by
   ext T; simp only [embAlg_coeff, SqZeroAlg.add_coeff]; split_ifs <;> simp
 
-private lemma embAlg_smul {K : Type*} [CommRing K] {s : ℕ} (r : K) (a : SqZeroAlg K s) :
+lemma embAlg_smul {K : Type*} [CommRing K] {s : ℕ} (r : K) (a : SqZeroAlg K s) :
     embAlg (r • a) = r • embAlg a := by
   ext T; simp only [embAlg_coeff, SqZeroAlg.smul_coeff]; split_ifs <;> simp
 
-private lemma embAlg_mul {K : Type*} [CommRing K] {s : ℕ} (a b : SqZeroAlg K s) :
+lemma embAlg_mul {K : Type*} [CommRing K] {s : ℕ} (a b : SqZeroAlg K s) :
     embAlg (a * b) = embAlg a * embAlg b := by
   ext T
   simp only [embAlg_coeff, SqZeroAlg.mul_coeff]
@@ -345,12 +349,12 @@ private lemma embAlg_mul {K : Type*} [CommRing K] {s : ℕ} (a b : SqZeroAlg K s
         ext k; simp [mem_dropLast]
       rw [hsdiff]
 
-private lemma embAlg_pow {K : Type*} [CommRing K] {s : ℕ} (a : SqZeroAlg K s) :
+lemma embAlg_pow {K : Type*} [CommRing K] {s : ℕ} (a : SqZeroAlg K s) :
     ∀ k : ℕ, embAlg (a ^ k) = (embAlg a) ^ k
   | 0 => by simp [embAlg_one]
   | k + 1 => by rw [pow_succ, pow_succ, embAlg_mul, embAlg_pow a k]
 
-private lemma embAlg_isHomog {K : Type*} [CommRing K] {s e : ℕ} {a : SqZeroAlg K s}
+lemma embAlg_isHomog {K : Type*} [CommRing K] {s e : ℕ} {a : SqZeroAlg K s}
     (ha : a.IsHomog e) : (embAlg a).IsHomog e := by
   intro T hT
   rw [embAlg_coeff]
@@ -359,7 +363,7 @@ private lemma embAlg_isHomog {K : Type*} [CommRing K] {s e : ℕ} {a : SqZeroAlg
   · apply ha
     rwa [card_dropLast_of_notMem hlast]
 
-private lemma embAlg_sumVar_add_last {K : Type*} [CommRing K] (s : ℕ) :
+lemma embAlg_sumVar_add_last {K : Type*} [CommRing K] (s : ℕ) :
     embAlg (sumVar K s) + SqZeroAlg.var (Fin.last s) = sumVar K (s + 1) := by
   ext T
   simp only [SqZeroAlg.add_coeff, embAlg_coeff, SqZeroAlg.var_coeff, sumVar]
@@ -388,7 +392,7 @@ private lemma embAlg_sumVar_add_last {K : Type*} [CommRing K] (s : ℕ) :
     · apply SqZeroAlg.linForm_coeff_of_card_ne_one
       rwa [card_dropLast_of_notMem hlast]
 
-private lemma embAlg_mul_var_last_coeff {K : Type*} [CommRing K] {s : ℕ}
+lemma embAlg_mul_var_last_coeff {K : Type*} [CommRing K] {s : ℕ}
     (b : SqZeroAlg K s) (T : Finset (Fin (s + 1))) :
     (embAlg b * SqZeroAlg.var (Fin.last s)).coeff T =
       if Fin.last s ∈ T then b.coeff (dropLast T) else 0 := by
@@ -439,7 +443,7 @@ private lemma embAlg_mul_var_last_coeff {K : Type*} [CommRing K] {s : ℕ}
       exact hlast (Finset.mem_sdiff.mp this).1
     rw [SqZeroAlg.var_coeff, ite_eq_right hne, mul_zero]
 
-private lemma sqZeroAlg_decomp_last {K : Type*} [CommRing K] {s : ℕ} (x : SqZeroAlg K (s + 1)) :
+lemma sqZeroAlg_decomp_last {K : Type*} [CommRing K] {s : ℕ} (x : SqZeroAlg K (s + 1)) :
     x = embAlg ⟨fun S => x.coeff (S.map Fin.castSuccEmb)⟩ +
         embAlg ⟨fun S => x.coeff (insert (Fin.last s) (S.map Fin.castSuccEmb))⟩ *
           SqZeroAlg.var (Fin.last s) := by
@@ -466,7 +470,7 @@ private lemma sqZeroAlg_decomp_last {K : Type*} [CommRing K] {s : ℕ} (x : SqZe
     rw [map_castSucc_dropLast_of_notMem hlast]
 
 /-- Base case `s = 0` of the string decomposition. -/
-private def stringDecompZero (K : Type*) [Field K] {p : ℕ} (hp : p.Prime) :
+def stringDecompZero (K : Type*) [Field K] {p : ℕ} (hp : p.Prime) :
     StringDecomp K p 0 := by
   have hspan : ∀ x : SqZeroAlg K 0,
       x ∈ Submodule.span K (Set.range (fun _ : Σ _ : Unit, Fin 1 => (1 : SqZeroAlg K 0))) := by
@@ -502,7 +506,7 @@ private def stringDecompZero (K : Type*) [Field K] {p : ℕ} (hp : p.Prime) :
         simp }
 
 /-- Inductive step `s → s + 1` of the string decomposition. -/
-private def stringDecompStep {K : Type*} [Field K] {p s : ℕ} [CharP K p]
+def stringDecompStep {K : Type*} [Field K] {p s : ℕ} [CharP K p]
     (hp : p.Prime) (hp2 : 2 < p) (D : StringDecomp K p s) :
     StringDecomp K p (s + 1) := by
   let α' : Type := { x : D.α × Bool // x.2 = false ∨ D.len x.1 ≠ 1 }
@@ -901,12 +905,12 @@ section Lemma5
 variable {K : Type*} [Field K] {p s : ℕ}
 
 /-- Degree-`e` homogeneous projection on `SqZeroAlg K s`. -/
-private def homogProj (e : ℕ) : SqZeroAlg K s →ₗ[K] SqZeroAlg K s where
+def homogProj (e : ℕ) : SqZeroAlg K s →ₗ[K] SqZeroAlg K s where
   toFun a := ⟨fun T => if T.card = e then a.coeff T else 0⟩
   map_add' a b := by ext T; simp only [SqZeroAlg.add_coeff]; split_ifs <;> simp
   map_smul' r a := by ext T; simp only [SqZeroAlg.smul_coeff, RingHom.id_apply]; split_ifs <;> simp
 
-private lemma homogProj_of_isHomog {e d : ℕ} {a : SqZeroAlg K s} (ha : a.IsHomog d) :
+lemma homogProj_of_isHomog {e d : ℕ} {a : SqZeroAlg K s} (ha : a.IsHomog d) :
     homogProj e a = if d = e then a else 0 := by
   ext T
   by_cases hde : d = e
@@ -922,7 +926,7 @@ private lemma homogProj_of_isHomog {e d : ℕ} {a : SqZeroAlg K s} (ha : a.IsHom
     · exact ha T (by omega)
     · rfl
 
-private lemma stringDecomp_basis_isHomog (SD : StringDecomp K p s) (q : SD.α) (i : Fin (SD.len q)) :
+lemma stringDecomp_basis_isHomog (SD : StringDecomp K p s) (q : SD.α) (i : Fin (SD.len q)) :
     (SD.basis ⟨q, i⟩).IsHomog (SD.deg q + (i : ℕ)) := by
   rw [SD.basis_apply, Nat.add_comm]
   have h1 : ((sumVar K s) ^ (i : ℕ)).IsHomog (i : ℕ) := by
@@ -930,13 +934,13 @@ private lemma stringDecomp_basis_isHomog (SD : StringDecomp K p s) (q : SD.α) (
     simpa [mul_one] using (SqZeroAlg.IsHomog.linForm (fun _ : Fin s => (1 : K))).pow (i : ℕ)
   exact h1.mul (SD.gen_homog q)
 
-private lemma basis_sum_eq_zero_coord {V : Type*} [AddCommGroup V] [Module K V]
+lemma basis_sum_eq_zero_coord {V : Type*} [AddCommGroup V] [Module K V]
     {ι : Type*} [Fintype ι] [DecidableEq ι]
     (B : Module.Basis ι K V) (f : ι → K) (h : ∑ i : ι, f i • B i = 0) (i : ι) :
     f i = 0 :=
   Fintype.linearIndependent_iff.mp B.linearIndependent f h i
 
-private lemma stringDecomp_repr_eq_zero_of_coeff_zero (SD : StringDecomp K p s)
+lemma stringDecomp_repr_eq_zero_of_coeff_zero (SD : StringDecomp K p s)
     (a : SqZeroAlg K s) (d : ℕ) (ha : ∀ T : Finset (Fin s), T.card = d → a.coeff T = 0)
     (q : SD.α) (i : Fin (SD.len q)) (hdeg : SD.deg q + (i : ℕ) = d) :
     SD.basis.repr a ⟨q, i⟩ = 0 := by
@@ -958,13 +962,13 @@ private lemma stringDecomp_repr_eq_zero_of_coeff_zero (SD : StringDecomp K p s)
   have hc := basis_sum_eq_zero_coord SD.basis _ hsum ⟨q, i⟩
   simpa [hdeg] using hc
 
-private lemma stringDecomp_mul_pow_eq_zero (SD : StringDecomp K p s)
+lemma stringDecomp_mul_pow_eq_zero (SD : StringDecomp K p s)
     (q : SD.α) {k : ℕ} (hk : SD.len q ≤ k) :
     (sumVar K s) ^ k * SD.gen q = 0 := by
   have heq : k = (k - SD.len q) + SD.len q := by omega
   rw [heq, pow_add, mul_assoc, SD.nilp q, mul_zero]
 
-private lemma fin1_finset_cases (I : Finset (Fin 1)) : I = ∅ ∨ I = {0} := by
+lemma fin1_finset_cases (I : Finset (Fin 1)) : I = ∅ ∨ I = {0} := by
   by_cases h0 : (0 : Fin 1) ∈ I
   · right
     ext a
@@ -976,7 +980,7 @@ private lemma fin1_finset_cases (I : Finset (Fin 1)) : I = ∅ ∨ I = {0} := by
     subst ha; simp [h0]
 
 /-- Lemma 5 in the normalized case `v = fun _ => 1`. -/
-private theorem lemma5_normalized [CharP K p] (hp : p.Prime) (hp2 : 2 < p)
+theorem lemma5_normalized [CharP K p] (hp : p.Prime) (hp2 : 2 < p)
     (h : ℤ) (hh : h < (s : ℤ)) :
     CohomVanishes p (ExtMod.koszulDiff p (fun (_ : Fin 1) => fun _ : Fin s => (1 : K))
       (fun _ => (1 : K))) h := by
