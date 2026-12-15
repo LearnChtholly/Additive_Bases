@@ -1,16 +1,18 @@
 module
 
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.LinearAlgebra.Matrix.ToLin
+public import Mathlib.Algebra.Group.Pointwise.Set.BigOperators
+public import Mathlib.LinearAlgebra.Basis.Defs
+public import Mathlib.LinearAlgebra.LinearIndependent.Defs
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+
+@[expose] public section
+
 /-
 Copyright 2026 Ziyang Zhou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-public import Mathlib.Data.ZMod.Basic
-public import Mathlib.LinearAlgebra.Basis.Defs
-public import Mathlib.LinearAlgebra.LinearIndependent.Defs
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import Statement
-
-@[expose] public section
 
 /-!
 # Challenge Statements — Additive Bases over Prime Fields via a Weighted Koszul Complex
@@ -41,6 +43,15 @@ namespace AdditiveBases.Palomar
 
 open Set
 open scoped BigOperators Pointwise
+
+/-- The standard Boolean cube `{0, 1}^n` inside `𝔽_p^n = Fin n → ZMod p`. -/
+def StandardCube {p : ℕ} [Fact p.Prime] (n : ℕ) : Set (Fin n → ZMod p) :=
+  {x | ∀ i, x i = 0 ∨ x i = 1}
+
+/-- A cube in `𝔽_p^n` is the image of `StandardCube n` under a linear automorphism of `𝔽_p^n`
+    (equivalently, the set of subset sums of a linear basis of `𝔽_p^n`). -/
+def IsCube {p n : ℕ} [Fact p.Prime] (A : Set (Fin n → ZMod p)) : Prop :=
+  ∃ φ : (Fin n → ZMod p) ≃ₗ[ZMod p] (Fin n → ZMod p), A = φ '' StandardCube n
 
 /-- **Green's Open Problem 26 (`Green26.green_26.variants.open`)**:
     For every prime `p`, there exists a constant `C` independent of `n` such that the sumset of

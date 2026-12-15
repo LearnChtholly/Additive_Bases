@@ -8,7 +8,10 @@
     "AdditiveBases.Palomar.corollary8_p_sub_one_bases_three_lists",
     "AdditiveBases.Palomar.corollary8_three_bases_nonzero"
   ],
-  "definition_names": [],
+  "definition_names": [
+    "AdditiveBases.Palomar.StandardCube",
+    "AdditiveBases.Palomar.IsCube"
+  ],
   "permitted_axioms": [
     "propext",
     "Quot.sound",

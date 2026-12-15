@@ -1,19 +1,20 @@
 module
 
-/-
-Copyright 2026 Ziyang Zhou. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
--/
-public import Statement
+public import Mathlib.Algebra.Group.Pointwise.Set.BigOperators
 public import AdditiveBases
 
 @[expose] public section
 
+/-
+Copyright 2026 Ziyang Zhou. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+-/
+
 /-!
 # Proved Solutions for `Challenge.lean`
 
-Each theorem below has the exact same type as its counterpart in `Challenge.lean` and is proved
-without `sorry` from the `AdditiveBases` library using only the three standard axioms
+Each definition and theorem below has the exact same type as its counterpart in `Challenge.lean`
+and is proved without `sorry` from the `AdditiveBases` library using only the three standard axioms
 `[propext, Classical.choice, Quot.sound]`.
 -/
 
@@ -21,6 +22,15 @@ namespace AdditiveBases.Palomar
 
 open Set
 open scoped BigOperators Classical Pointwise
+
+/-- The standard Boolean cube `{0, 1}^n` inside `𝔽_p^n = Fin n → ZMod p`. -/
+def StandardCube {p : ℕ} [Fact p.Prime] (n : ℕ) : Set (Fin n → ZMod p) :=
+  {x | ∀ i, x i = 0 ∨ x i = 1}
+
+/-- A cube in `𝔽_p^n` is the image of `StandardCube n` under a linear automorphism of `𝔽_p^n`
+    (equivalently, the set of subset sums of a linear basis of `𝔽_p^n`). -/
+def IsCube {p n : ℕ} [Fact p.Prime] (A : Set (Fin n → ZMod p)) : Prop :=
+  ∃ φ : (Fin n → ZMod p) ≃ₗ[ZMod p] (Fin n → ZMod p), A = φ '' StandardCube n
 
 theorem green_26_open :
     ∀ (p : ℕ) [Fact p.Prime],
