@@ -21,7 +21,7 @@ and is proved without `sorry` from the `AdditiveBases` library using only the th
 namespace AdditiveBases.Palomar
 
 open Set
-open scoped BigOperators Classical Pointwise
+open scoped BigOperators Pointwise
 
 /-- The standard Boolean cube `{0, 1}^n` inside `𝔽_p^n = Fin n → ZMod p`. -/
 def StandardCube {p : ℕ} [Fact p.Prime] (n : ℕ) : Set (Fin n → ZMod p) :=

@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.Data.ZMod.Basic
+public import Mathlib.FieldTheory.Finite.Basic
 public import Mathlib.LinearAlgebra.Matrix.ToLin
 public import Mathlib.Algebra.Group.Pointwise.Set.BigOperators
 public import Mathlib.LinearAlgebra.Basis.Defs
