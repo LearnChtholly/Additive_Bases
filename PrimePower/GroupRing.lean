@@ -80,7 +80,9 @@ lemma modPReduction_apply_eq_natCast_val {p N₁ : ℕ} (hp : p.Prime) {lvl : Fi
   rw [map_natCast]
 
 /-- A tuple `v : Fin N₁ → G` is a direct-sum basis of `G` if `G ≅ ⊕_a ℤ / d_a ℤ` (`d_a > 1`)
-    via an additive equivalence sending the standard generators to `v`. -/
+    via an additive equivalence sending the standard generators to `v`. When `G` is a
+    `PGroupModel`, the ambient group is already a finite abelian `p`-group; the abstract
+    cyclic moduli `d a` are only a decomposition witness for this same group. -/
 def IsDirectSumBasis {G : Type*} [AddCommGroup G] {N₁ : ℕ} (v : Fin N₁ → G) : Prop :=
   ∃ (d : Fin N₁ → ℕ) (_ : ∀ a, 1 < d a) (φ : (∀ a, ZMod (d a)) ≃+ G),
     ∀ a, φ (Pi.single a 1) = v a

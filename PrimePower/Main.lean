@@ -874,7 +874,8 @@ section Corollary3
 
 /-- **Corollary 3 (upper bound)**: For any prime power `q = p^k` (`k ≥ 1`) and any `n ≥ 1`,
     any `2 p^k + p^{k-1} - 3` `Module.Basis` of `(ZMod (p^k))^n` have an additive basis
-    in their multiset union (with `≤ p^k - 1` optional deletions as well). -/
+    in their multiset union without deletions. The deletion-robust statement is
+    `theorem_main_pgroup` above. -/
 theorem corollary_all_prime_powers {p k n : ℕ} (hp : p.Prime) (hk : 1 ≤ k)
     (B : Fin (2 * p ^ k + p ^ (k - 1) - 3) →
       Module.Basis (Fin n) (ZMod (p ^ k)) (Fin n → ZMod (p ^ k))) :
