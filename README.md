@@ -5,7 +5,8 @@ Complete Lean 4 (`v4.36.0` + Mathlib `v4.36.0`) formalization of additive bases 
 > **v2.0.0 Paper (`PrimePower.*`):**  
 > **Additive bases in finite abelian $p$-groups via weighted Koszul complexes**  
 > Ziyang Zhou (Jimei University, Xiamen, Fujian, China)  
-> Paper PDF: [`Additive_Bases_Complete.pdf`](./Additive_Bases_Complete.pdf)
+> Paper PDF: [`Additive_Bases_Complete_Revised.pdf`](./Additive_Bases_Complete_Revised.pdf) (revised edition)  
+> Previous edition: [`Additive_Bases_Complete.pdf`](./Additive_Bases_Complete.pdf)
 >
 > **v1.0.0 Paper (`AdditiveBases.*`, pinned at `c75b5333775622fbff7b2067e48ef223cb99db21`):**  
 > **Additive bases over prime fields via a weighted Koszul complex**  
